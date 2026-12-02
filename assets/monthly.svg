@@ -61,10 +61,10 @@
 <rect x="96" y="450" width="688" height="20" rx="4" class="bar-bg"/>
 <rect x="96" y="450" width="22.193548387096772" height="20" rx="4" class="b1"><title>Oct: 3 contributions</title></rect>
 <text x="860" y="468" class="count" text-anchor="end">3</text>
-<text x="86" y="504" class="month-label-cur" text-anchor="end">▸ Nov</text>
+<text x="86" y="504" class="month-label" text-anchor="end">Nov</text>
 <rect x="96" y="486" width="688" height="20" rx="4" class="bar-bg"/>
 <text x="860" y="504" class="count" text-anchor="end"></text>
-<text x="86" y="540" class="month-label" text-anchor="end">Dec</text>
+<text x="86" y="540" class="month-label-cur" text-anchor="end">▸ Dec</text>
 <rect x="96" y="522" width="688" height="20" rx="4" class="bar-bg"/>
 <text x="860" y="540" class="count" text-anchor="end"></text>
 <rect x="94" y="268" width="692" height="24" rx="5" class="best-ring"/>
