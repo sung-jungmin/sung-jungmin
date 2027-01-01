@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generatedAt": "2026-12-31T13:38:42.558Z",
+    "generatedAt": "2027-01-01T14:08:18.540Z",
     "year": 2026,
     "login": "sung-jungmin",
     "timezone": "America/New_York"
@@ -9,7 +9,7 @@
     "name": "Jungmin Sung",
     "login": "sung-jungmin",
     "avatarUrl": "https://avatars.githubusercontent.com/u/105564849?u=4cfc86c6de925a47a1919bddc1208e7ace4a5f96&v=4",
-    "totalContributions": 202
+    "totalContributions": 212
   },
   "months": [
     {
@@ -1589,5 +1589,5 @@
       "count": 12
     }
   },
-  "yearProgress": 99.82471638127855
+  "yearProgress": 100
 }

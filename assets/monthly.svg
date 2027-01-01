@@ -23,7 +23,7 @@
 <line x1="440" y1="114" x2="440" y2="556" class="gridline"/>
 <line x1="612" y1="114" x2="612" y2="556" class="gridline"/>
 <line x1="784" y1="114" x2="784" y2="556" class="gridline"/>
-<text x="86" y="144" class="month-label" text-anchor="end">Jan</text>
+<text x="86" y="144" class="month-label-cur" text-anchor="end">▸ Jan</text>
 <rect x="96" y="126" width="688" height="20" rx="4" class="bar-bg"/>
 <rect x="96" y="126" width="547.4408602150537" height="20" rx="4" class="b4"><title>Jan: 74 contributions</title></rect>
 <text x="860" y="144" class="count" text-anchor="end">74</text>
@@ -64,7 +64,7 @@
 <text x="86" y="504" class="month-label" text-anchor="end">Nov</text>
 <rect x="96" y="486" width="688" height="20" rx="4" class="bar-bg"/>
 <text x="860" y="504" class="count" text-anchor="end"></text>
-<text x="86" y="540" class="month-label-cur" text-anchor="end">▸ Dec</text>
+<text x="86" y="540" class="month-label" text-anchor="end">Dec</text>
 <rect x="96" y="522" width="688" height="20" rx="4" class="bar-bg"/>
 <text x="860" y="540" class="count" text-anchor="end"></text>
 <rect x="94" y="268" width="692" height="24" rx="5" class="best-ring"/>
