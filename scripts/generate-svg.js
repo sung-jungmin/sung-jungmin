@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { flattenDays, todayInEst, calcStreaks, calcBests, calcYearProgress, calcWeekdayDistribution } from './stats.js';
+import { flattenDays, todayInEst, calcStreaks } from './stats.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -15,15 +15,10 @@ const current = years.at(-1);
 const YEAR = current.meta.year;
 const FIRST_YEAR = years[0].meta.year;
 
-// Personal bests, streak and weekday chart run across every year.
+const grandTotal = years.reduce((s, y) => s + y.profile.totalContributions, 0);
 const allMonths = years.flatMap((y) => y.months.map((m) => ({ ...m, year: y.meta.year })));
 const allDays = flattenDays(allMonths);
-const grandTotal = years.reduce((s, y) => s + y.profile.totalContributions, 0);
-const allTime = {
-  streak: calcStreaks(allDays),
-  bests: calcBests(allDays, allMonths),
-  weekdayDistribution: calcWeekdayDistribution(allDays),
-};
+const streak = calcStreaks(allDays);
 
 const ASSETS = join(ROOT, 'assets');
 mkdirSync(ASSETS, { recursive: true });
@@ -35,13 +30,6 @@ function escapeXml(s) {
   return String(s).replace(/[<>&"']/g, (ch) =>
     ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[ch])
   );
-}
-
-function fmtDate(yyyymmdd) {
-  if (!yyyymmdd) return '—';
-  const [y, m, d] = yyyymmdd.split('-');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${months[parseInt(m,10)-1]} ${parseInt(d,10)}, ${y}`;
 }
 
 const TODAY = todayInEst();
@@ -63,6 +51,13 @@ const HOLO = ['#12806a', '#14a583', '#13cb9b', '#16f0b4'];      // levels 1-4
 const HOLO_FILL = [0.42, 0.62, 0.85, 1];
 const HOLO_TINT = ['#39c0e0', '#2f9fd0', '#4f7fe0', '#8a78e8'];  // empty boxes, by quarter
 
+// Weeks of a month are days 1-7, 8-14, 15-21, 22-28 and 29+.
+const weekOf = (date) => Math.floor((Number(date.slice(8)) - 1) / 7);
+const sum = (days) => days.reduce((s, d) => s + d.count, 0);
+
+// Contributions in one week -> brightness level.
+const getLevel = (c) => c === 0 ? 0 : c <= 5 ? 1 : c <= 15 ? 2 : c <= 30 ? 3 : 4;
+
 // Background shared by every panel. The beam sweeps down slowly unless reduced motion is on.
 const holoFrame = (WIDTH, HEIGHT) => `<defs>
 <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#08222c"/><stop offset=".5" stop-color="#05141a"/><stop offset="1" stop-color="#061c25"/></linearGradient>
@@ -81,130 +76,82 @@ const holoFrame = (WIDTH, HEIGHT) => `<defs>
 <rect class="beam" y="0" width="${WIDTH}" height="120" fill="url(#beam)"/>
 <rect width="${WIDTH}" height="2" fill="#a9f0ff" filter="url(#soft)"/>`;
 
-// Glass bar for horizontal charts.
-const holoBar = (x, y, w, h, lv, title = '') =>
-  (lv > 1 ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${HOLO[lv - 1]}" opacity="${[0.35, 0.6, 0.9][lv - 2]}" filter="url(#glow)"/>` : '') +
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${HOLO[lv - 1]}" fill-opacity="${HOLO_FILL[lv - 1]}" stroke="${HOLO[3]}" stroke-opacity=".8">${title}</rect>` +
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#scan)"/>`;
+// ─────────────────────────── 0. STATUS PANEL ───────────────────────────
+// A ring of the last 52 weeks, wired to a list of "now / personal best".
+function generateStatus() {
+  const WIDTH = 600, HEIGHT = 352, PAD = 24, CX = 146, CY = 160, LIST_X = 322, LIST_W = WIDTH - PAD - LIST_X;
+  const past = allDays.filter((d) => d.date <= TODAY);
+  const ring = Array.from({ length: 52 }, (_, i) => sum(past.slice(Math.max(0, past.length - (52 - i) * 7), past.length - (51 - i) * 7)));
 
-// ─────────────────────────── -1. TAGLINE HERO ───────────────────────────
-function generateTagline() {
-  const WIDTH = 900, HEIGHT = 280;
-  const cx = WIDTH / 2;
-
-  const p = [];
-  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
-  p.push(holoFrame(WIDTH, HEIGHT));
-  p.push(`<style>
-.line{fill:#e9fcff;font-size:46px;font-weight:700;letter-spacing:-0.6px}
-.sep{fill:${HOLO[3]};font-size:24px}
-</style>`);
-
-  // Three lines stacked vertically with coral separator dots between
-  p.push(`<text x="${cx}" y="68" class="line" text-anchor="middle">🛠 lowkey just commits</text>`);
-  p.push(`<text x="${cx}" y="104" class="sep" text-anchor="middle">·</text>`);
-  p.push(`<text x="${cx}" y="160" class="line" text-anchor="middle">🌱 highkey trying to ship</text>`);
-  p.push(`<text x="${cx}" y="196" class="sep" text-anchor="middle">·</text>`);
-  p.push(`<text x="${cx}" y="252" class="line" text-anchor="middle">☕ always learning fr</text>`);
-
-  p.push('</svg>');
-  return p.join('\n');
-}
-
-// ─────────────────────────── 0. STATS HERO ───────────────────────────
-function generateStatsHero() {
-  const WIDTH = 900, HEIGHT = 230;
-  const total = current.profile.totalContributions;
-  const streak = allTime.streak.current;
-  const wd = calcWeekdayDistribution(flattenDays(current.months));
-  let peakIdx = 0;
-  for (let i = 1; i < 7; i++) if (wd[i] > wd[peakIdx]) peakIdx = i;
-  const peakDay = wd[peakIdx] > 0 ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][peakIdx] : '—';
-  const progress = calcYearProgress(YEAR);
-  // The first week is too short to project a whole year from.
-  const pace = progress > 2 ? Math.round(total / (progress / 100)) : 0;
-
-  const p = [];
-  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
-  p.push(holoFrame(WIDTH, HEIGHT));
-  p.push(`<style>
-.label{fill:#8fb4be;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase}
-.num{fill:#e9fcff;font-size:64px;font-weight:700;letter-spacing:-2.5px}
-.num-coral{fill:${HOLO[3]};font-size:64px;font-weight:700;letter-spacing:-2.5px;filter:url(#soft)}
-.num-text{fill:#e9fcff;font-size:48px;font-weight:700;letter-spacing:-0.5px}
-.unit{fill:#a9cdd6;font-size:13px}
-.divider{stroke:#a9f0ff;stroke-opacity:.3}
-.progress-label{fill:#e9fcff;font-size:13px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase}
-.progress-meta{fill:#a9cdd6;font-size:13px}
-.progress-pct{fill:${HOLO[3]};font-size:14px;font-weight:700}
-.bar-bg{fill:#2f9fd0;fill-opacity:.13;stroke:#2f9fd0;stroke-opacity:.45}
-.bar-fill{fill:${HOLO[3]};filter:url(#soft)}
-.tick{stroke:#a9f0ff;stroke-opacity:.5}
-.pulse{animation:pulse 2.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-@media (prefers-reduced-motion: reduce){.pulse{animation:none}}
-</style>`);
-
-  const cols = [
-    { x: 150, label: 'total contributions',  value: total.toLocaleString(), valueClass: 'num',       unit: `W's in ${YEAR} so far` },
-    { x: 450, label: 'on streak rn',         value: streak.toString(),       valueClass: 'num-coral', unit: streak === 0 ? 'go touch grass' : streak === 1 ? 'day going' : 'days going', pulse: streak > 0 },
-    { x: 750, label: 'peak grind day',       value: peakDay,                 valueClass: 'num-text',  unit: peakDay === '—' ? 'no data yet' : 'most active weekday' },
+  const month = allMonths.find((m) => isCurrentMonth(m.year, m.month));
+  const monthWeeks = allMonths.flatMap((m) => [0, 1, 2, 3, 4].map((w) => sum(m.days.filter((d) => weekOf(d.date) === w))));
+  const thisWeek = sum((month?.days ?? []).filter((d) => weekOf(d.date) === weekOf(TODAY)));
+  const step = grandTotal < 1000 ? 100 : 500;
+  const rows = [
+    ['week', thisWeek, Math.max(...monthWeeks)],
+    ['month', month?.totalContributions ?? 0, Math.max(...allMonths.map((m) => m.totalContributions))],
+    ['year', current.profile.totalContributions, Math.max(...years.map((y) => y.profile.totalContributions))],
+    ['streak', streak.current, streak.longest],
+    ['goal', grandTotal, (Math.floor(grandTotal / step) + 1) * step],
   ];
 
-  p.push(`<line x1="300" y1="42" x2="300" y2="146" class="divider"/>`);
-  p.push(`<line x1="600" y1="42" x2="600" y2="146" class="divider"/>`);
+  const p = [];
+  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
+  p.push(holoFrame(WIDTH, HEIGHT));
+  p.push(`<defs><linearGradient id="cone" x2="0" y1="1" y2="0"><stop stop-color="#a9f0ff" stop-opacity=".32"/><stop offset="1" stop-color="#a9f0ff" stop-opacity="0"/></linearGradient></defs>
+<style>
+.name{fill:#e9fcff;font-size:17px;font-weight:700;letter-spacing:.8px}
+.now{fill:#a9f0ff;font-size:17px;font-weight:700}.best{fill:#8fb4be;font-size:15px;font-weight:500}
+.on{fill:#03130d}
+.total{fill:#e9fcff;font-size:38px;font-weight:700;letter-spacing:-1px}
+.wire{fill:none;stroke:#a9f0ff;stroke-opacity:.5}.wire-on{fill:none;stroke:${HOLO[3]};stroke-width:1.6}
+.spin{animation:spin 60s linear infinite;transform-origin:${CX}px ${CY}px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>`);
 
-  for (const c of cols) {
-    p.push(`<text x="${c.x}" y="58" class="label" text-anchor="middle">${escapeXml(c.label)}</text>`);
-    if (c.pulse) {
-      p.push(`<text x="${c.x}" y="120" class="${c.valueClass} pulse" text-anchor="middle">${escapeXml(c.value)}</text>`);
-    } else {
-      p.push(`<text x="${c.x}" y="120" class="${c.valueClass}" text-anchor="middle">${escapeXml(c.value)}</text>`);
-    }
-    p.push(`<text x="${c.x}" y="142" class="unit" text-anchor="middle">${escapeXml(c.unit)}</text>`);
-  }
+  // ring: one spoke per week, clockwise, this week at the top
+  p.push(`<path d="M${CX - 18} 324L${CX - 108} ${CY + 40}H${CX + 108}L${CX + 18} 324Z" fill="url(#cone)"/><ellipse cx="${CX}" cy="324" rx="62" ry="8" fill="none" stroke="#a9f0ff" stroke-opacity=".6"/><ellipse cx="${CX}" cy="324" rx="22" ry="3.5" fill="#a9f0ff" filter="url(#soft)"/>`);
+  p.push(`<circle cx="${CX}" cy="${CY}" r="119" fill="none" stroke="#a9f0ff" stroke-opacity=".5" stroke-dasharray="2 9" class="spin"/><circle cx="${CX}" cy="${CY}" r="58" fill="#05141a" fill-opacity=".7" stroke="#a9f0ff" stroke-opacity=".5"/>`);
+  ring.forEach((n, i) => {
+    const lv = getLevel(n), len = [8, 17, 27, 38, 48][lv];
+    const at = `x="${CX - 3}" y="${CY - 63 - len}" width="6" height="${len}" transform="rotate(${((i + 1) * 360) / 52} ${CX} ${CY})"`;
+    if (lv > 2) p.push(`<rect ${at} fill="${HOLO[lv - 1]}" opacity=".7" filter="url(#soft)"/>`);
+    p.push(lv ? `<rect ${at} fill="${HOLO[lv - 1]}" fill-opacity="${Math.max(0.7, HOLO_FILL[lv - 1])}"/>` : `<rect ${at} fill="#2f9fd0" fill-opacity=".4"/>`);
+  });
+  p.push(`<text x="${CX}" y="${CY + 14}" class="total" text-anchor="middle">${sum(ring.map((count) => ({ count }))).toLocaleString()}</text>`);
 
-  const barX = 80, barW = WIDTH - 160;
-  p.push(`<line x1="${barX}" y1="166" x2="${barX + barW}" y2="166" class="divider"/>`);
-
-  const barY = 196, barH = 10;
-  p.push(`<text x="${barX}" y="${barY - 8}" class="progress-label">${YEAR} progress</text>`);
-  p.push(`<text x="${barX + barW}" y="${barY - 8}" class="progress-pct" text-anchor="end">${progress.toFixed(1)}%</text>`);
-  if (pace > 0) {
-    p.push(`<text x="${barX + barW / 2}" y="${barY - 8}" class="progress-meta" text-anchor="middle">on pace for ~${pace.toLocaleString()} by EOY</text>`);
-  }
-  p.push(`<rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" class="bar-bg"/>`);
-  p.push(`<rect x="${barX}" y="${barY}" width="${(progress/100) * barW}" height="${barH}" class="bar-fill"/>`);
-  for (let q = 1; q <= 3; q++) {
-    const tx = barX + (q / 4) * barW;
-    p.push(`<line x1="${tx}" y1="${barY + barH + 3}" x2="${tx}" y2="${barY + barH + 8}" class="tick"/>`);
-  }
-
+  rows.forEach(([name, now, best], i) => {
+    const on = i === rows.length - 1, y = 24 + i * 62, mid = y + 23, angle = (-46 + i * 23) * Math.PI / 180;
+    const x0 = CX + 119 * Math.cos(angle), y0 = CY + 119 * Math.sin(angle);
+    p.push(`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${LIST_X - 32} ${mid}H${LIST_X - 12}" class="${on ? 'wire-on' : 'wire'}"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3" fill="${on ? HOLO[3] : '#a9f0ff'}"/>`);
+    if (on) p.push(`<rect x="${LIST_X - 12}" y="${y - 6}" width="${LIST_W + 12}" height="58" fill="${HOLO[3]}" opacity=".5" filter="url(#glow)"/><rect x="${LIST_X - 12}" y="${y - 6}" width="${LIST_W + 12}" height="58" fill="${HOLO[3]}"/>`);
+    p.push(`<text x="${LIST_X}" y="${y + 18}" class="name${on ? ' on' : ''}">${name.toUpperCase()}</text>`);
+    p.push(`<text x="${WIDTH - PAD - (on ? 10 : 0)}" y="${y + 18}" class="now${on ? ' on' : ''}" text-anchor="end">${now.toLocaleString()}<tspan class="best${on ? ' on' : ''}"> / ${best.toLocaleString()}</tspan></text>`);
+    const w = LIST_W - (on ? 10 : 0), fill = best > 0 ? Math.min(1, now / best) * w : 0;
+    p.push(`<rect x="${LIST_X}" y="${y + 30}" width="${w}" height="6" fill="${on ? '#03130d' : '#a9f0ff'}" fill-opacity=".25"/><rect x="${LIST_X}" y="${y + 30}" width="${fill.toFixed(1)}" height="6" fill="${on ? '#03130d' : '#a9f0ff'}"/>`);
+  });
   p.push('</svg>');
   return p.join('\n');
 }
 
 // ─────────────────────────── 1. WEEK BOXES ───────────────────────────
 // One row per month (newest first), one box per week: days 1-7, 8-14, 15-21, 22-28, 29+.
-// A folded year has its name and total in the README, so its chart is rows only.
-function generateWeeks(list, folded = false) {
+function generateWeeks(list) {
   const rows = [...list].reverse().flatMap((y) => [
-    ...(folded ? [] : [{ year: y.meta.year, total: y.profile.totalContributions }]),
-    ...monthRows(y),
+    { year: y.meta.year, total: y.profile.totalContributions },
+    // a year without activity is just its heading
+    ...(y.profile.totalContributions > 0 ? monthRows(y) : []),
   ]);
   const WIDTH = 480, PAD = 24, LABEL_W = 56, BOX_W = 58, BOX_H = 24, GAP = 5, ROW_H = BOX_H + GAP;
-  const HEADER_H = folded ? 24 : 84, FOOT_H = folded ? 18 : 52;
-  const HEIGHT = PAD + HEADER_H + rows.length * ROW_H + FOOT_H;
+  const FOOT_H = 18;
+  const HEIGHT = PAD + rows.length * ROW_H + FOOT_H;
   const boxX = (w) => PAD + LABEL_W + w * (BOX_W + GAP);
-  const getLevel = (c) => c === 0 ? 0 : c <= 5 ? 1 : c <= 15 ? 2 : c <= 30 ? 3 : 4;
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
   p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<style>
-.title{fill:#e9fcff;font-size:26px;font-weight:700;letter-spacing:-0.4px}
-.subtitle{fill:${HOLO[3]};font-size:14px;font-weight:600}
-.muted{fill:#8fb4be;font-size:12px}
 .year{fill:#e9fcff;font-size:19px;font-weight:700}
 .month{fill:#a9cdd6;font-size:14px;font-weight:600}
 .month-cur{fill:${HOLO[3]};font-size:14px;font-weight:700}
@@ -213,20 +160,13 @@ function generateWeeks(list, folded = false) {
 .wire{stroke:#a9f0ff;stroke-opacity:.45;fill:none}.dot{fill:#a9f0ff}
 .edge{fill:none;stroke:#a9f0ff}
 </style>`);
-  if (!folded) {
-    p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">week by week · newest first</text>`);
-    p.push(`<text x="${PAD}" y="${PAD + 46}" class="subtitle">${grandTotal.toLocaleString()} W's since ${FIRST_YEAR}</text>`);
-  }
-  for (let w = 0; w < 5; w++) {
-    p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${PAD + HEADER_H - 10}" class="muted" text-anchor="middle">wk ${w + 1}</text>`);
-  }
 
-  let y = PAD + HEADER_H;
+  let y = PAD;
   for (const row of rows) {
     const textY = y + 17;
     if (!row.month) {
       p.push(`<text x="${PAD}" y="${textY + 1}" class="year">${row.year}</text>`);
-      p.push(`<text x="${boxX(0)}" y="${textY}" class="muted">${row.total.toLocaleString()} W's</text>`);
+      p.push(`<text x="${WIDTH - PAD}" y="${textY + 1}" class="year" text-anchor="end">${row.total.toLocaleString()}</text>`);
       y += ROW_H;
       continue;
     }
@@ -234,13 +174,13 @@ function generateWeeks(list, folded = false) {
     p.push(`<text x="${boxX(0) - 10}" y="${textY}" class="${cur ? 'month-cur' : 'month'}" text-anchor="end">${cur ? '▸ ' : ''}${escapeXml(row.name)}</text>`);
     const weeks = Math.ceil(new Date(Date.UTC(row.year, row.month, 0)).getUTCDate() / 7);
     for (let w = 0; w < weeks; w++) {
-      const days = row.days.filter((d) => Math.floor((Number(d.date.slice(8)) - 1) / 7) === w);
+      const days = row.days.filter((d) => weekOf(d.date) === w);
       const at = `x="${boxX(w) + 0.5}" y="${y + 0.5}" width="${BOX_W - 1}" height="${BOX_H - 1}"`;
       if (days.length === 0) { // not here yet
         p.push(`<rect ${at} class="edge" stroke-opacity=".38" stroke-dasharray="3 3"/>`);
         continue;
       }
-      const count = days.reduce((s, d) => s + d.count, 0);
+      const count = sum(days);
       const lv = getLevel(count);
       const label = `<title>${escapeXml(row.name)} ${row.year}, week ${w + 1}: ${count}</title>`;
       if (lv === 0) {
@@ -261,220 +201,15 @@ function generateWeeks(list, folded = false) {
     y += ROW_H;
   }
 
-  if (folded) return [...p, '</svg>'].join('\n');
-
-  const footY = y + 24;
-  p.push(`<text x="${PAD}" y="${footY}" class="muted">less</text>`);
-  for (let i = 0; i < 5; i++) {
-    const fill = i ? HOLO[i - 1] : HOLO_TINT[1];
-    p.push(`<rect x="${PAD + 30.5 + i * 20}" y="${footY - 11.5}" width="15" height="15" fill="${fill}" fill-opacity="${i ? HOLO_FILL[i - 1] : 0.13}" stroke="${fill}" stroke-opacity="${i ? 1 : 0.4}"/>`);
-  }
-  p.push(`<text x="${PAD + 134}" y="${footY}" class="muted">more</text>`);
-  const updated = new Date(current.meta.generatedAt).toLocaleDateString('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York',
-  });
-  p.push(`<text x="${WIDTH - PAD}" y="${footY}" class="muted" text-anchor="end">↻ refreshed ${escapeXml(updated)} (EST)</text>`);
-  p.push('</svg>');
-  return p.join('\n');
-}
-
-// ─────────────────────────── 3. WEEKDAY ACTIVITY ───────────────────────────
-function generateActivity() {
-  const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const dayFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  const buckets = allTime.weekdayDistribution;
-  const total = buckets.reduce((s, v) => s + v, 0);
-  const max = Math.max(1, ...buckets);
-
-  const WIDTH = 900;
-  const PAD = 40;
-  const HEAD_H = 80;
-  const ROW_H = 44;
-  const ROWS = 7;
-  const FOOT_H = 36;
-  const HEIGHT = PAD + HEAD_H + ROWS * ROW_H + FOOT_H + PAD;
-
-  const LABEL_W = 60;
-  const COUNT_W = 140;
-  const BAR_LEFT = PAD + LABEL_W;
-  const BAR_AREA = WIDTH - PAD - LABEL_W - COUNT_W - PAD;
-  const BAR_H = 24;
-
-  const getLevel = (c) => {
-    if (c === 0) return 0;
-    const r = c / max;
-    if (r <= 0.25) return 1;
-    if (r <= 0.50) return 2;
-    if (r <= 0.75) return 3;
-    return 4;
-  };
-
-  let peakIdx = 0;
-  for (let i = 1; i < 7; i++) if (buckets[i] > buckets[peakIdx]) peakIdx = i;
-  const peakPct = total > 0 ? (buckets[peakIdx] / total) * 100 : 0;
-
-  const p = [];
-  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
-  p.push(holoFrame(WIDTH, HEIGHT));
-  p.push(`<style>
-.title{fill:#e9fcff;font-size:26px;font-weight:700;letter-spacing:-0.4px}
-.subtitle{fill:#a9cdd6;font-size:14px}
-.day-label{fill:#a9cdd6;font-size:15px;font-weight:600}
-.day-label-peak{fill:${HOLO[3]};font-size:15px;font-weight:700}
-.count{fill:#a9cdd6;font-size:14px}
-.pct{fill:#a9f0ff;font-size:14px;font-weight:700}
-.pct-peak{fill:${HOLO[3]};font-size:14px;font-weight:700}
-.foot{fill:#a9cdd6;font-size:13px}
-.foot-accent{fill:${HOLO[3]};font-size:14px;font-weight:700}
-.bar-bg{fill:#2f9fd0;fill-opacity:.13;stroke:#2f9fd0;stroke-opacity:.38}
-.avg-line{stroke:#a9f0ff;stroke-opacity:.6;stroke-dasharray:3 3}
-</style>`);
-
-  p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">when i actually lock in · EST</text>`);
-  p.push(`<text x="${PAD}" y="${PAD + 48}" class="subtitle">${total.toLocaleString()} W's since ${FIRST_YEAR} · all contributions counted (private org repos too, no cap)</text>`);
-
-  const refValue = total / 7;
-  if (total > 0 && refValue > 0) {
-    const refX = BAR_LEFT + (refValue / max) * BAR_AREA;
-    const refTop = PAD + HEAD_H - 6;
-    const refBot = PAD + HEAD_H + ROWS * ROW_H + 4;
-    p.push(`<line x1="${refX}" y1="${refTop}" x2="${refX}" y2="${refBot}" class="avg-line"><title>even distribution = ${(100/7).toFixed(1)}% per day</title></line>`);
-  }
-
-  let y = PAD + HEAD_H;
-  for (let i = 0; i < 7; i++) {
-    const cnt = buckets[i];
-    const pct = total > 0 ? (cnt / total) * 100 : 0;
-    const bw = max > 0 ? (cnt / max) * BAR_AREA : 0;
-    const isPeak = i === peakIdx && cnt > 0;
-    const cy = y + BAR_H + 4;
-    const lblClass = isPeak ? 'day-label-peak' : 'day-label';
-    const pctClass = isPeak ? 'pct-peak' : 'pct';
-
-    p.push(`<text x="${PAD + LABEL_W - 10}" y="${cy}" class="${lblClass}" text-anchor="end">${dayNames[i]}</text>`);
-    p.push(`<rect x="${BAR_LEFT}" y="${y + 6}" width="${BAR_AREA}" height="${BAR_H}" class="bar-bg"/>`);
-    if (bw > 0.5) {
-      const lv = getLevel(cnt);
-      p.push(holoBar(BAR_LEFT, y + 6, bw, BAR_H, lv, `<title>${dayFull[i]}: ${cnt} contribution${cnt === 1 ? '' : 's'} (${pct.toFixed(1)}%)</title>`));
-    }
-    p.push(`<text x="${WIDTH - PAD - 58}" y="${cy}" class="count" text-anchor="end">${cnt}</text>`);
-    p.push(`<text x="${WIDTH - PAD}" y="${cy}" class="${pctClass}" text-anchor="end">${pct.toFixed(1)}%</text>`);
-
-    y += ROW_H;
-  }
-
-  const footY = y + 24;
-  if (total > 0) {
-    p.push(`<text x="${PAD}" y="${footY}" class="foot">peak grind day: <tspan class="foot-accent">${dayFull[peakIdx]}</tspan> · ${peakPct.toFixed(1)}% of the chaos · dashed line = even split</text>`);
-  } else {
-    p.push(`<text x="${PAD}" y="${footY}" class="foot">no activity yet · just got started</text>`);
-  }
-
-  p.push('</svg>');
-  return p.join('\n');
-}
-
-// ─────────────────────────── 4. PERSONAL BESTS ───────────────────────────
-function generateBests() {
-  const WIDTH = 900, HEIGHT = 200;
-  const b = allTime.bests;
-  const s = allTime.streak;
-  const isActive = (s.current || 0) > 0;
-
-  const cards = [
-    {
-      icon: '🏆',
-      label: 'best day',
-      value: b.bestDay ? `${b.bestDay.count}` : '—',
-      unit: b.bestDay ? `W's on ${fmtDate(b.bestDay.date)}` : 'no data yet',
-      featured: false,
-    },
-    {
-      icon: '📅',
-      label: 'best month',
-      value: b.bestMonth ? `${b.bestMonth.count}` : '—',
-      unit: b.bestMonth ? `in ${b.bestMonth.name} ${b.bestMonth.year}` : 'no data yet',
-      featured: false,
-    },
-    {
-      icon: '🔥',
-      label: 'streak',
-      value: `${s.longest || 0}`,
-      unit: (() => {
-        if (s.longest === 0 && (s.current || 0) === 0) return 'no streak yet';
-        const maxLabel = `day${s.longest === 1 ? '' : 's'} max`;
-        if ((s.current || 0) > 0) {
-          return `${maxLabel} · 🔥 ${s.current} active rn`;
-        }
-        return `${maxLabel} · cooling off`;
-      })(),
-      featured: true,
-      pulse: isActive,
-    },
-    {
-      icon: '🚀',
-      label: 'first activity',
-      value: b.firstActivity ? fmtDate(b.firstActivity.date).split(',')[0] : '—',
-      unit: b.firstActivity ? `kicked off ${b.firstActivity.date.slice(0, 4)}` : 'not started',
-      featured: false,
-    },
-  ];
-
-  const COLS = 4;
-  const GAP = 18;
-  const PAD = 22;
-  const CARD_W = (WIDTH - PAD * 2 - GAP * (COLS - 1)) / COLS;
-  const CARD_H = HEIGHT - PAD * 2;
-
-  const p = [];
-  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
-  p.push(holoFrame(WIDTH, HEIGHT));
-  p.push(`<style>
-.card{fill:#2f9fd0;fill-opacity:.13;stroke:#a9f0ff;stroke-opacity:.45}
-.card-featured{fill:${HOLO[1]};fill-opacity:.22;stroke:${HOLO[3]}}
-.accent-bar{fill:${HOLO[3]};filter:url(#soft)}
-.card-icon{font-size:24px}
-.card-icon-pulse{font-size:24px;animation:flicker 1.8s ease-in-out infinite}
-@keyframes flicker{0%,100%{opacity:1}50%{opacity:.55}}
-@media (prefers-reduced-motion: reduce){.card-icon-pulse{animation:none}}
-.card-label{fill:#a9cdd6;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
-.card-value{fill:#e9fcff;font-size:42px;font-weight:700;letter-spacing:-1.2px}
-.card-value-coral{fill:${HOLO[3]};font-size:42px;font-weight:700;letter-spacing:-1.2px;filter:url(#soft)}
-.card-unit{fill:#a9cdd6;font-size:12px}
-.divider-thin{stroke:#a9f0ff;stroke-opacity:.3}
-</style>`);
-
-  for (let i = 0; i < COLS; i++) {
-    const c = cards[i];
-    const x = PAD + i * (CARD_W + GAP);
-    const valueClass = c.featured ? 'card-value-coral' : 'card-value';
-    const cardClass = c.featured ? 'card-featured' : 'card';
-    const iconClass = c.pulse ? 'card-icon-pulse' : 'card-icon';
-
-    p.push(`<rect x="${x}" y="${PAD}" width="${CARD_W}" height="${CARD_H}" class="${cardClass}"/>`);
-    if (c.featured) {
-      p.push(`<rect x="${x + 16}" y="${PAD}" width="48" height="3" class="accent-bar"/>`);
-    }
-    p.push(`<text x="${x + 20}" y="${PAD + 44}" class="${iconClass}">${c.icon}</text>`);
-    p.push(`<text x="${x + 56}" y="${PAD + 44}" class="card-label">${escapeXml(c.label)}</text>`);
-    p.push(`<line x1="${x + 20}" y1="${PAD + 56}" x2="${x + CARD_W - 20}" y2="${PAD + 56}" class="divider-thin"/>`);
-    p.push(`<text x="${x + 20}" y="${PAD + 110}" class="${valueClass}">${escapeXml(c.value)}</text>`);
-    p.push(`<text x="${x + 20}" y="${PAD + 134}" class="card-unit">${escapeXml(c.unit)}</text>`);
-  }
-
   p.push('</svg>');
   return p.join('\n');
 }
 
 // ─────────────────────────── WRITE ALL ───────────────────────────
 const outputs = [
-  ['tagline.svg', generateTagline()],
-  ['stats-hero.svg', generateStatsHero()],
-  ['activity.svg', generateActivity()],
-  ['bests.svg', generateBests()],
+  ['status.svg', generateStatus()],
   ['weeks.svg', generateWeeks(OPEN_YEARS)],
-  ...FOLDED_YEARS.filter((y) => y.profile.totalContributions > 0)
-    .map((y) => [`weeks-${y.meta.year}.svg`, generateWeeks([y], true)]),
+  ...(FOLDED_YEARS.length ? [['weeks-earlier.svg', generateWeeks(FOLDED_YEARS)]] : []),
 ];
 
 for (const [name, svg] of outputs) {
@@ -486,16 +221,13 @@ for (const [name, svg] of outputs) {
 // ─────────────────────────── FOLDED YEARS IN THE README ───────────────────────────
 const START = '<!-- folded-years:start (generated by scripts/generate-svg.js) -->';
 const END = '<!-- folded-years:end -->';
-const folded = [...FOLDED_YEARS].reverse().map(({ meta: { year }, profile: { totalContributions: n } }) =>
-  n === 0
-    ? `<p align="center"><sub>${year} · no activity</sub></p>\n`
-    : `<details>
-<summary><strong>${year}</strong> · ${n.toLocaleString()} W's</summary>
+const folded = FOLDED_YEARS.length === 0 ? '' : `<details>
+<summary>${FIRST_YEAR} – ${YEAR - 2}</summary>
 <br />
 <p align="center">
-  <img alt="${year} contributions per week, newest month first" src="./assets/weeks-${year}.svg" width="480" />
+  <img alt="contributions per week, ${FIRST_YEAR} to ${YEAR - 2}" src="./assets/weeks-earlier.svg" width="600" />
 </p>
-</details>\n`).join('\n');
+</details>\n`;
 
 const readmePath = join(ROOT, 'README.md');
 const readme = readFileSync(readmePath, 'utf8');

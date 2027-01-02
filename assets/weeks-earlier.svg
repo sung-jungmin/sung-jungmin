@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="506" viewBox="0 0 480 506" font-family="'Styrene B', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#08222c"/><stop offset=".5" stop-color="#05141a"/><stop offset="1" stop-color="#061c25"/></linearGradient>
+<linearGradient id="beam" x2="0" y2="1"><stop stop-color="#a9f0ff" stop-opacity="0"/><stop offset=".85" stop-color="#a9f0ff" stop-opacity=".10"/><stop offset="1" stop-color="#a9f0ff" stop-opacity=".28"/></linearGradient>
+<pattern id="grid" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0V29" fill="none" stroke="#a9f0ff" stroke-opacity=".075"/></pattern>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.4" fill="#02090c" fill-opacity=".30"/></pattern>
+<filter id="glow" x="-40%" y="-90%" width="180%" height="280%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<style>
+.beam{animation:sweep 9s linear infinite}
+@keyframes sweep{from{transform:translateY(-120px)}to{transform:translateY(506px)}}
+@media (prefers-reduced-motion:reduce){.beam{display:none}}
+</style>
+<rect width="480" height="506" fill="url(#bg)"/><rect width="480" height="506" fill="url(#grid)"/>
+<rect class="beam" y="0" width="480" height="120" fill="url(#beam)"/>
+<rect width="480" height="2" fill="#a9f0ff" filter="url(#soft)"/>
+<style>
+.year{fill:#e9fcff;font-size:19px;font-weight:700}
+.month{fill:#a9cdd6;font-size:14px;font-weight:600}
+.month-cur{fill:#16f0b4;font-size:14px;font-weight:700}
+.total{fill:#a9f0ff;font-size:14px;font-weight:700}
+.n{font-size:13px;font-weight:700}.n1,.n2{fill:#ffffff}.n3,.n4{fill:#03130d}
+.wire{stroke:#a9f0ff;stroke-opacity:.45;fill:none}.dot{fill:#a9f0ff}
+.edge{fill:none;stroke:#a9f0ff}
+</style>
+<text x="24" y="42" class="year">2025</text>
+<text x="456" y="42" class="year" text-anchor="end">0</text>
+<text x="24" y="71" class="year">2024</text>
+<text x="456" y="71" class="year" text-anchor="end">0</text>
+<text x="24" y="100" class="year">2023</text>
+<text x="456" y="100" class="year" text-anchor="end">0</text>
+<text x="24" y="129" class="year">2022</text>
+<text x="456" y="129" class="year" text-anchor="end">46</text>
+<text x="70" y="157" class="month" text-anchor="end">Dec</text>
+<rect x="80.5" y="140.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Dec 2022, week 1: 0</title></rect>
+<rect x="143.5" y="140.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Dec 2022, week 2: 0</title></rect>
+<rect x="206.5" y="140.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Dec 2022, week 3: 0</title></rect>
+<rect x="269.5" y="140.5" width="57" height="23" fill="#16f0b4" opacity="0.9" filter="url(#glow)"/>
+<rect x="269.5" y="140.5" width="57" height="23" fill="#16f0b4" fill-opacity="1" stroke="#e9fffa" stroke-opacity="1"><title>Dec 2022, week 4: 42</title></rect>
+<rect x="269" y="140" width="58" height="24" fill="url(#scan)"/>
+<text x="298" y="157" class="n n4" text-anchor="middle">42</text>
+<rect x="332.5" y="140.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Dec 2022, week 5: 0</title></rect>
+<text x="456" y="157" class="total" text-anchor="end">42</text>
+<path d="M390 152.5H426" class="wire"/><circle cx="426" cy="152.5" r="2" class="dot"/>
+<text x="70" y="186" class="month" text-anchor="end">Nov</text>
+<rect x="80.5" y="169.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Nov 2022, week 1: 0</title></rect>
+<rect x="143.5" y="169.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Nov 2022, week 2: 0</title></rect>
+<rect x="206.5" y="169.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Nov 2022, week 3: 0</title></rect>
+<rect x="269.5" y="169.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Nov 2022, week 4: 0</title></rect>
+<rect x="332.5" y="169.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Nov 2022, week 5: 0</title></rect>
+<text x="70" y="215" class="month" text-anchor="end">Oct</text>
+<rect x="80.5" y="198.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Oct 2022, week 1: 0</title></rect>
+<rect x="143.5" y="198.5" width="57" height="23" fill="#12806a" fill-opacity="0.42" stroke="#16f0b4" stroke-opacity="0.55"><title>Oct 2022, week 2: 3</title></rect>
+<rect x="143" y="198" width="58" height="24" fill="url(#scan)"/>
+<text x="172" y="215" class="n n1" text-anchor="middle">3</text>
+<rect x="206.5" y="198.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Oct 2022, week 3: 0</title></rect>
+<rect x="269.5" y="198.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Oct 2022, week 4: 0</title></rect>
+<rect x="332.5" y="198.5" width="57" height="23" fill="#8a78e8" fill-opacity=".13" stroke="#8a78e8" stroke-opacity=".38"><title>Oct 2022, week 5: 0</title></rect>
+<text x="456" y="215" class="total" text-anchor="end">3</text>
+<path d="M390 210.5H426" class="wire"/><circle cx="426" cy="210.5" r="2" class="dot"/>
+<text x="70" y="244" class="month" text-anchor="end">Sep</text>
+<rect x="80.5" y="227.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Sep 2022, week 1: 0</title></rect>
+<rect x="143.5" y="227.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Sep 2022, week 2: 0</title></rect>
+<rect x="206.5" y="227.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Sep 2022, week 3: 0</title></rect>
+<rect x="269.5" y="227.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Sep 2022, week 4: 0</title></rect>
+<rect x="332.5" y="227.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Sep 2022, week 5: 0</title></rect>
+<text x="70" y="273" class="month" text-anchor="end">Aug</text>
+<rect x="80.5" y="256.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Aug 2022, week 1: 0</title></rect>
+<rect x="143.5" y="256.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Aug 2022, week 2: 0</title></rect>
+<rect x="206.5" y="256.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Aug 2022, week 3: 0</title></rect>
+<rect x="269.5" y="256.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Aug 2022, week 4: 0</title></rect>
+<rect x="332.5" y="256.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Aug 2022, week 5: 0</title></rect>
+<text x="70" y="302" class="month" text-anchor="end">Jul</text>
+<rect x="80.5" y="285.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Jul 2022, week 1: 0</title></rect>
+<rect x="143.5" y="285.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Jul 2022, week 2: 0</title></rect>
+<rect x="206.5" y="285.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Jul 2022, week 3: 0</title></rect>
+<rect x="269.5" y="285.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Jul 2022, week 4: 0</title></rect>
+<rect x="332.5" y="285.5" width="57" height="23" fill="#4f7fe0" fill-opacity=".13" stroke="#4f7fe0" stroke-opacity=".38"><title>Jul 2022, week 5: 0</title></rect>
+<text x="70" y="331" class="month" text-anchor="end">Jun</text>
+<rect x="80.5" y="314.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Jun 2022, week 1: 0</title></rect>
+<rect x="143.5" y="314.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Jun 2022, week 2: 0</title></rect>
+<rect x="206.5" y="314.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Jun 2022, week 3: 0</title></rect>
+<rect x="269.5" y="314.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Jun 2022, week 4: 0</title></rect>
+<rect x="332.5" y="314.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Jun 2022, week 5: 0</title></rect>
+<text x="70" y="360" class="month" text-anchor="end">May</text>
+<rect x="80.5" y="343.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>May 2022, week 1: 0</title></rect>
+<rect x="143.5" y="343.5" width="57" height="23" fill="#12806a" fill-opacity="0.42" stroke="#16f0b4" stroke-opacity="0.55"><title>May 2022, week 2: 1</title></rect>
+<rect x="143" y="343" width="58" height="24" fill="url(#scan)"/>
+<text x="172" y="360" class="n n1" text-anchor="middle">1</text>
+<rect x="206.5" y="343.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>May 2022, week 3: 0</title></rect>
+<rect x="269.5" y="343.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>May 2022, week 4: 0</title></rect>
+<rect x="332.5" y="343.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>May 2022, week 5: 0</title></rect>
+<text x="456" y="360" class="total" text-anchor="end">1</text>
+<path d="M390 355.5H426" class="wire"/><circle cx="426" cy="355.5" r="2" class="dot"/>
+<text x="70" y="389" class="month" text-anchor="end">Apr</text>
+<rect x="80.5" y="372.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Apr 2022, week 1: 0</title></rect>
+<rect x="143.5" y="372.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Apr 2022, week 2: 0</title></rect>
+<rect x="206.5" y="372.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Apr 2022, week 3: 0</title></rect>
+<rect x="269.5" y="372.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Apr 2022, week 4: 0</title></rect>
+<rect x="332.5" y="372.5" width="57" height="23" fill="#2f9fd0" fill-opacity=".13" stroke="#2f9fd0" stroke-opacity=".38"><title>Apr 2022, week 5: 0</title></rect>
+<text x="70" y="418" class="month" text-anchor="end">Mar</text>
+<rect x="80.5" y="401.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Mar 2022, week 1: 0</title></rect>
+<rect x="143.5" y="401.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Mar 2022, week 2: 0</title></rect>
+<rect x="206.5" y="401.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Mar 2022, week 3: 0</title></rect>
+<rect x="269.5" y="401.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Mar 2022, week 4: 0</title></rect>
+<rect x="332.5" y="401.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Mar 2022, week 5: 0</title></rect>
+<text x="70" y="447" class="month" text-anchor="end">Feb</text>
+<rect x="80.5" y="430.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Feb 2022, week 1: 0</title></rect>
+<rect x="143.5" y="430.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Feb 2022, week 2: 0</title></rect>
+<rect x="206.5" y="430.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Feb 2022, week 3: 0</title></rect>
+<rect x="269.5" y="430.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Feb 2022, week 4: 0</title></rect>
+<text x="70" y="476" class="month" text-anchor="end">Jan</text>
+<rect x="80.5" y="459.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Jan 2022, week 1: 0</title></rect>
+<rect x="143.5" y="459.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Jan 2022, week 2: 0</title></rect>
+<rect x="206.5" y="459.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Jan 2022, week 3: 0</title></rect>
+<rect x="269.5" y="459.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Jan 2022, week 4: 0</title></rect>
+<rect x="332.5" y="459.5" width="57" height="23" fill="#39c0e0" fill-opacity=".13" stroke="#39c0e0" stroke-opacity=".38"><title>Jan 2022, week 5: 0</title></rect>
+</svg>
