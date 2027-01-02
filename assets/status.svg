@@ -85,19 +85,19 @@
 <rect x="143" y="89" width="6" height="8" transform="rotate(353.0769230769231 146 160)" fill="#2f9fd0" fill-opacity=".4"/>
 <rect x="143" y="59" width="6" height="38" transform="rotate(360 146 160)" fill="#13cb9b" opacity=".7" filter="url(#soft)"/>
 <rect x="143" y="59" width="6" height="38" transform="rotate(360 146 160)" fill="#13cb9b" fill-opacity="0.85"/>
-<text x="146" y="174" class="total" text-anchor="middle">226</text>
+<text x="146" y="174" class="total" text-anchor="middle">229</text>
 <path d="M228.7 74.4L290 47H310" class="wire"/><circle cx="228.7" cy="74.4" r="3" fill="#a9f0ff"/>
 <text x="322" y="42" class="name">WEEK</text>
-<text x="576" y="42" class="now" text-anchor="end">24<tspan class="best"> / 93</tspan></text>
-<rect x="322" y="54" width="254" height="6" fill="#a9f0ff" fill-opacity=".25"/><rect x="322" y="54" width="65.5" height="6" fill="#a9f0ff"/>
+<text x="576" y="42" class="now" text-anchor="end">27<tspan class="best"> / 93</tspan></text>
+<rect x="322" y="54" width="254" height="6" fill="#a9f0ff" fill-opacity=".25"/><rect x="322" y="54" width="73.7" height="6" fill="#a9f0ff"/>
 <path d="M255.5 113.5L290 109H310" class="wire"/><circle cx="255.5" cy="113.5" r="3" fill="#a9f0ff"/>
 <text x="322" y="104" class="name">MONTH</text>
-<text x="576" y="104" class="now" text-anchor="end">24<tspan class="best"> / 93</tspan></text>
-<rect x="322" y="116" width="254" height="6" fill="#a9f0ff" fill-opacity=".25"/><rect x="322" y="116" width="65.5" height="6" fill="#a9f0ff"/>
+<text x="576" y="104" class="now" text-anchor="end">27<tspan class="best"> / 93</tspan></text>
+<rect x="322" y="116" width="254" height="6" fill="#a9f0ff" fill-opacity=".25"/><rect x="322" y="116" width="73.7" height="6" fill="#a9f0ff"/>
 <path d="M265.0 160.0L290 171H310" class="wire"/><circle cx="265.0" cy="160.0" r="3" fill="#a9f0ff"/>
 <text x="322" y="166" class="name">YEAR</text>
-<text x="576" y="166" class="now" text-anchor="end">24<tspan class="best"> / 202</tspan></text>
-<rect x="322" y="178" width="254" height="6" fill="#a9f0ff" fill-opacity=".25"/><rect x="322" y="178" width="30.2" height="6" fill="#a9f0ff"/>
+<text x="576" y="166" class="now" text-anchor="end">27<tspan class="best"> / 202</tspan></text>
+<rect x="322" y="178" width="254" height="6" fill="#a9f0ff" fill-opacity=".25"/><rect x="322" y="178" width="34.0" height="6" fill="#a9f0ff"/>
 <path d="M255.5 206.5L290 233H310" class="wire"/><circle cx="255.5" cy="206.5" r="3" fill="#a9f0ff"/>
 <text x="322" y="228" class="name">STREAK</text>
 <text x="576" y="228" class="now" text-anchor="end">2<tspan class="best"> / 5</tspan></text>
@@ -105,6 +105,6 @@
 <path d="M228.7 245.6L290 295H310" class="wire-on"/><circle cx="228.7" cy="245.6" r="3" fill="#16f0b4"/>
 <rect x="310" y="266" width="266" height="58" fill="#16f0b4" opacity=".5" filter="url(#glow)"/><rect x="310" y="266" width="266" height="58" fill="#16f0b4"/>
 <text x="322" y="290" class="name on">GOAL</text>
-<text x="566" y="290" class="now on" text-anchor="end">272<tspan class="best on"> / 300</tspan></text>
-<rect x="322" y="302" width="244" height="6" fill="#03130d" fill-opacity=".25"/><rect x="322" y="302" width="221.2" height="6" fill="#03130d"/>
+<text x="566" y="290" class="now on" text-anchor="end">275<tspan class="best on"> / 300</tspan></text>
+<rect x="322" y="302" width="244" height="6" fill="#03130d" fill-opacity=".25"/><rect x="322" y="302" width="223.7" height="6" fill="#03130d"/>
 </svg>

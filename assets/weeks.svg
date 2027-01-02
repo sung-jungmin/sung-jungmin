@@ -25,17 +25,17 @@
 .edge{fill:none;stroke:#a9f0ff}
 </style>
 <text x="24" y="42" class="year">2027</text>
-<text x="456" y="42" class="year" text-anchor="end">24</text>
+<text x="456" y="42" class="year" text-anchor="end">27</text>
 <text x="70" y="70" class="month-cur" text-anchor="end">▸ Jan</text>
 <rect x="80.5" y="53.5" width="57" height="23" fill="#13cb9b" opacity="0.6" filter="url(#glow)"/>
-<rect x="80.5" y="53.5" width="57" height="23" fill="#13cb9b" fill-opacity="0.85" stroke="#e9fffa" stroke-opacity="0.9"><title>Jan 2027, week 1: 24</title></rect>
+<rect x="80.5" y="53.5" width="57" height="23" fill="#13cb9b" fill-opacity="0.85" stroke="#e9fffa" stroke-opacity="0.9"><title>Jan 2027, week 1: 27</title></rect>
 <rect x="80" y="53" width="58" height="24" fill="url(#scan)"/>
-<text x="109" y="70" class="n n3" text-anchor="middle">24</text>
+<text x="109" y="70" class="n n3" text-anchor="middle">27</text>
 <rect x="143.5" y="53.5" width="57" height="23" class="edge" stroke-opacity=".38" stroke-dasharray="3 3"/>
 <rect x="206.5" y="53.5" width="57" height="23" class="edge" stroke-opacity=".38" stroke-dasharray="3 3"/>
 <rect x="269.5" y="53.5" width="57" height="23" class="edge" stroke-opacity=".38" stroke-dasharray="3 3"/>
 <rect x="332.5" y="53.5" width="57" height="23" class="edge" stroke-opacity=".38" stroke-dasharray="3 3"/>
-<text x="456" y="70" class="total" text-anchor="end">24</text>
+<text x="456" y="70" class="total" text-anchor="end">27</text>
 <path d="M390 65.5H426" class="wire"/><circle cx="426" cy="65.5" r="2" class="dot"/>
 <text x="24" y="100" class="year">2026</text>
 <text x="456" y="100" class="year" text-anchor="end">202</text>
