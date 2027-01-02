@@ -163,6 +163,11 @@ function generateStatsHero() {
 }
 
 // ─────────────────────────── 1. WEEK BOXES ───────────────────────────
+// Hologram look: translucent glass boxes with light edges over a faint grid and scan lines.
+const HOLO = ['#12806a', '#14a583', '#13cb9b', '#16f0b4'];      // levels 1-4
+const HOLO_FILL = [0.42, 0.62, 0.85, 1];
+const HOLO_TINT = ['#39c0e0', '#2f9fd0', '#4f7fe0', '#8a78e8'];  // empty boxes, by quarter
+
 // One row per month (newest first), one box per week: days 1-7, 8-14, 15-21, 22-28, 29+.
 // A folded year has its name and total in the README, so its chart is rows only.
 function generateWeeks(list, folded = false) {
@@ -178,23 +183,32 @@ function generateWeeks(list, folded = false) {
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
-  p.push(`<style>
-.title{fill:#181818;font-size:26px;font-family:${FONT_SERIF};letter-spacing:-0.4px}
-.subtitle{fill:#CC785C;font-size:14px;font-weight:600}
-.muted{fill:#77736A;font-size:12px}
-.year{fill:#181818;font-size:19px;font-family:${FONT_SERIF}}
-.month{fill:#5A574E;font-size:14px;font-weight:600}
-.month-cur{fill:#CC785C;font-size:14px;font-weight:700}
-.total{fill:#181818;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
-.n{font-size:13px;font-weight:600}
-.n1,.n2{fill:#181818}.n3,.n4{fill:#FFFFFF}
-.future{fill:none;stroke:#E0DCC9}
-.c0{fill:#EEE9DC}.c1{fill:#F0D5B4}.c2{fill:#E5B388}.c3{fill:#B8623F}.c4{fill:#8F4A32}
-@media (prefers-color-scheme: dark){
-.title,.year,.total{fill:#F0EEE6}.subtitle,.month-cur{fill:#E5947A}.muted,.month{fill:#A19E92}
-.n1,.n2{fill:#F0EEE6}.n3,.n4{fill:#181818}.future{stroke:#3D3A33}
-.c0{fill:#26241F}.c1{fill:#3D2E22}.c2{fill:#7A4A33}.c3{fill:#CC785C}.c4{fill:#F0B39C}}
-</style>`);
+  p.push(`<defs>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#08222c"/><stop offset=".5" stop-color="#05141a"/><stop offset="1" stop-color="#061c25"/></linearGradient>
+<linearGradient id="beam" x2="0" y2="1"><stop stop-color="#a9f0ff" stop-opacity="0"/><stop offset=".85" stop-color="#a9f0ff" stop-opacity=".10"/><stop offset="1" stop-color="#a9f0ff" stop-opacity=".28"/></linearGradient>
+<pattern id="grid" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0V29" fill="none" stroke="#a9f0ff" stroke-opacity=".075"/></pattern>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.4" fill="#02090c" fill-opacity=".30"/></pattern>
+<filter id="glow" x="-40%" y="-90%" width="180%" height="280%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<style>
+.title{fill:#e9fcff;font-size:26px;font-weight:700;letter-spacing:-0.4px}
+.subtitle{fill:${HOLO[3]};font-size:14px;font-weight:600}
+.muted{fill:#8fb4be;font-size:12px}
+.year{fill:#e9fcff;font-size:19px;font-weight:700}
+.month{fill:#a9cdd6;font-size:14px;font-weight:600}
+.month-cur{fill:${HOLO[3]};font-size:14px;font-weight:700}
+.total{fill:#a9f0ff;font-size:14px;font-weight:700}
+.n{font-size:13px;font-weight:700}.n1,.n2{fill:#ffffff}.n3,.n4{fill:#03130d}
+.wire{stroke:#a9f0ff;stroke-opacity:.45;fill:none}.dot{fill:#a9f0ff}
+.edge{fill:none;stroke:#a9f0ff}
+.beam{animation:sweep 9s linear infinite}
+@keyframes sweep{from{transform:translateY(-120px)}to{transform:translateY(${HEIGHT}px)}}
+@media (prefers-reduced-motion:reduce){.beam{display:none}}
+</style>
+<rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/><rect width="${WIDTH}" height="${HEIGHT}" fill="url(#grid)"/>
+<rect class="beam" width="${WIDTH}" height="120" fill="url(#beam)"/>
+<rect width="${WIDTH}" height="2" fill="#a9f0ff" filter="url(#soft)"/>`);
   if (!folded) {
     p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">week by week · newest first</text>`);
     p.push(`<text x="${PAD}" y="${PAD + 46}" class="subtitle">${grandTotal.toLocaleString()} W's since ${FIRST_YEAR}</text>`);
@@ -217,17 +231,28 @@ function generateWeeks(list, folded = false) {
     const weeks = Math.ceil(new Date(Date.UTC(row.year, row.month, 0)).getUTCDate() / 7);
     for (let w = 0; w < weeks; w++) {
       const days = row.days.filter((d) => Math.floor((Number(d.date.slice(8)) - 1) / 7) === w);
+      const at = `x="${boxX(w) + 0.5}" y="${y + 0.5}" width="${BOX_W - 1}" height="${BOX_H - 1}"`;
       if (days.length === 0) { // not here yet
-        p.push(`<rect x="${boxX(w) + 0.5}" y="${y + 0.5}" width="${BOX_W - 1}" height="${BOX_H - 1}" rx="5" class="future"/>`);
+        p.push(`<rect ${at} class="edge" stroke-opacity=".38" stroke-dasharray="3 3"/>`);
         continue;
       }
       const count = days.reduce((s, d) => s + d.count, 0);
       const lv = getLevel(count);
-      p.push(`<rect x="${boxX(w)}" y="${y}" width="${BOX_W}" height="${BOX_H}" rx="5" class="c${lv}"><title>${escapeXml(row.name)} ${row.year}, week ${w + 1}: ${count}</title></rect>`);
+      const label = `<title>${escapeXml(row.name)} ${row.year}, week ${w + 1}: ${count}</title>`;
+      if (lv === 0) {
+        const tint = HOLO_TINT[Math.floor((row.month - 1) / 3)];
+        p.push(`<rect ${at} fill="${tint}" fill-opacity=".13" stroke="${tint}" stroke-opacity=".38">${label}</rect>`);
+        continue;
+      }
+      if (lv > 1) p.push(`<rect ${at} fill="${HOLO[lv - 1]}" opacity="${[0.35, 0.6, 0.9][lv - 2]}" filter="url(#glow)"/>`);
+      p.push(`<rect ${at} fill="${HOLO[lv - 1]}" fill-opacity="${HOLO_FILL[lv - 1]}" stroke="${lv > 2 ? '#e9fffa' : HOLO[3]}" stroke-opacity="${[0.55, 0.8, 0.9, 1][lv - 1]}">${label}</rect>`);
+      p.push(`<rect x="${boxX(w)}" y="${y}" width="${BOX_W}" height="${BOX_H}" fill="url(#scan)"/>`);
       if (count > 0) p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${textY}" class="n n${lv}" text-anchor="middle">${count}</text>`);
     }
     if (row.totalContributions > 0) {
       p.push(`<text x="${WIDTH - PAD}" y="${textY}" class="total" text-anchor="end">${row.totalContributions}</text>`);
+      const x0 = boxX(weeks - 1) + BOX_W, x1 = WIDTH - PAD - 30;
+      p.push(`<path d="M${x0} ${y + 12.5}H${x1}" class="wire"/><circle cx="${x1}" cy="${y + 12.5}" r="2" class="dot"/>`);
     }
     y += ROW_H;
   }
@@ -237,7 +262,8 @@ function generateWeeks(list, folded = false) {
   const footY = y + 24;
   p.push(`<text x="${PAD}" y="${footY}" class="muted">less</text>`);
   for (let i = 0; i < 5; i++) {
-    p.push(`<rect x="${PAD + 30 + i * 20}" y="${footY - 12}" width="16" height="16" rx="3" class="c${i}"/>`);
+    const fill = i ? HOLO[i - 1] : HOLO_TINT[1];
+    p.push(`<rect x="${PAD + 30.5 + i * 20}" y="${footY - 11.5}" width="15" height="15" fill="${fill}" fill-opacity="${i ? HOLO_FILL[i - 1] : 0.13}" stroke="${fill}" stroke-opacity="${i ? 1 : 0.4}"/>`);
   }
   p.push(`<text x="${PAD + 134}" y="${footY}" class="muted">more</text>`);
   const updated = new Date(current.meta.generatedAt).toLocaleDateString('en-US', {
