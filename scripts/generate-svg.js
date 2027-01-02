@@ -139,7 +139,9 @@ function generateStatus() {
     if (lv > 2) p.push(`<rect ${at} fill="${HOLO[lv - 1]}" opacity=".7" filter="url(#soft)"/>`);
     p.push(lv ? `<rect ${at} fill="${HOLO[lv - 1]}" fill-opacity="${Math.max(0.7, HOLO_FILL[lv - 1])}"/>` : `<rect ${at} fill="#2f9fd0" fill-opacity=".4"/>`);
   });
-  p.push(text(CX, CY + 14, grandTotal.toLocaleString(), 38, 'total', { anchor: 'middle' }).svg);
+  const total = grandTotal.toLocaleString();
+  const size = Math.min(38, (38 * 96) / text(0, 0, total, 38, '').width); // stay inside the ring
+  p.push(text(CX, CY + size * 0.36, total, size, 'total', { anchor: 'middle' }).svg);
 
   rows.forEach(([name, now, best], i) => {
     const on = i === rows.length - 1, y = 72 + i * 62, mid = y + 23, angle = (-46 + i * 23) * Math.PI / 180;
@@ -218,8 +220,9 @@ function generateWeeks(list) {
       if (count > 0) p.push(text(boxX(w) + BOX_W / 2, textY, count, 13, `n${lv}`, { anchor: 'middle' }).svg);
     }
     if (row.totalContributions > 0) {
-      p.push(text(WIDTH - PAD, textY, row.totalContributions, 14, 'total', { anchor: 'end' }).svg);
-      const x0 = boxX(weeks - 1) + BOX_W, x1 = WIDTH - PAD - 30;
+      const total = text(WIDTH - PAD, textY, row.totalContributions, 14, 'total', { anchor: 'end' });
+      p.push(total.svg);
+      const x0 = boxX(weeks - 1) + BOX_W, x1 = WIDTH - PAD - Math.max(30, Math.ceil(total.width) + 9);
       p.push(`<path d="M${x0} ${y + 12.5}H${x1}" class="wire"/><circle cx="${x1}" cy="${y + 12.5}" r="2" class="dot"/>`);
     }
     y += ROW_H;
