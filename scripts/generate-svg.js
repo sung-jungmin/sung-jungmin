@@ -18,7 +18,6 @@ const FIRST_YEAR = years[0].meta.year;
 const grandTotal = years.reduce((s, y) => s + y.profile.totalContributions, 0);
 const allMonths = years.flatMap((y) => y.months.map((m) => ({ ...m, year: y.meta.year })));
 const allDays = flattenDays(allMonths);
-const activeDays = allDays.filter((d) => d.count > 0).length;
 const streak = calcStreaks(allDays);
 
 const ASSETS = join(ROOT, 'assets');
@@ -80,7 +79,7 @@ const holoFrame = (WIDTH, HEIGHT) => `<defs>
 // ─────────────────────────── 0. STATUS PANEL ───────────────────────────
 // A ring of the last 52 weeks, wired to a list of "now / personal best".
 function generateStatus() {
-  const WIDTH = 600, HEIGHT = 440, PAD = 24, CX = 146, CY = 248, LIST_X = 322, LIST_W = WIDTH - PAD - LIST_X;
+  const WIDTH = 600, HEIGHT = 352, PAD = 24, CX = 146, CY = 160, LIST_X = 322, LIST_W = WIDTH - PAD - LIST_X;
   const past = allDays.filter((d) => d.date <= TODAY);
   const ring = Array.from({ length: 52 }, (_, i) => sum(past.slice(Math.max(0, past.length - (52 - i) * 7), past.length - (51 - i) * 7)));
 
@@ -89,11 +88,11 @@ function generateStatus() {
   const thisWeek = sum((month?.days ?? []).filter((d) => weekOf(d.date) === weekOf(TODAY)));
   const step = grandTotal < 1000 ? 100 : 500;
   const rows = [
-    ['this week', thisWeek, Math.max(...monthWeeks)],
-    ['this month', month?.totalContributions ?? 0, Math.max(...allMonths.map((m) => m.totalContributions))],
-    ['this year', current.profile.totalContributions, Math.max(...years.map((y) => y.profile.totalContributions))],
+    ['week', thisWeek, Math.max(...monthWeeks)],
+    ['month', month?.totalContributions ?? 0, Math.max(...allMonths.map((m) => m.totalContributions))],
+    ['year', current.profile.totalContributions, Math.max(...years.map((y) => y.profile.totalContributions))],
     ['streak', streak.current, streak.longest],
-    ['next goal', grandTotal, (Math.floor(grandTotal / step) + 1) * step],
+    ['goal', grandTotal, (Math.floor(grandTotal / step) + 1) * step],
   ];
 
   const p = [];
@@ -101,9 +100,6 @@ function generateStatus() {
   p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<defs><linearGradient id="cone" x2="0" y1="1" y2="0"><stop stop-color="#a9f0ff" stop-opacity=".32"/><stop offset="1" stop-color="#a9f0ff" stop-opacity="0"/></linearGradient></defs>
 <style>
-.title{fill:#e9fcff;font-size:28px;font-weight:700;letter-spacing:-0.5px}
-.sub{fill:#a9cdd6;font-size:16px}
-.chip{fill:#03130d;font-size:17px;font-weight:700}
 .name{fill:#e9fcff;font-size:17px;font-weight:700;letter-spacing:.8px}
 .now{fill:#a9f0ff;font-size:17px;font-weight:700}.best{fill:#8fb4be;font-size:15px;font-weight:500}
 .on{fill:#03130d}
@@ -114,12 +110,8 @@ function generateStatus() {
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 </style>`);
 
-  p.push(`<text x="${PAD}" y="50" class="title">lowkey just commits</text><text x="${PAD}" y="76" class="sub">highkey trying to ship · always learning fr</text>`);
-  const chip = `showed up ${activeDays.toLocaleString()} days`, chipW = chip.length * 9.2 + 24;
-  p.push(`<rect x="${WIDTH - PAD - chipW}" y="28" width="${chipW}" height="34" fill="${HOLO[3]}"/><rect x="${WIDTH - PAD - chipW}" y="28" width="${chipW}" height="2" fill="#fff"/><text x="${WIDTH - PAD - chipW / 2}" y="51" class="chip" text-anchor="middle">${chip}</text>`);
-
   // ring: one spoke per week, clockwise, this week at the top
-  p.push(`<path d="M${CX - 18} 412L${CX - 108} ${CY + 40}H${CX + 108}L${CX + 18} 412Z" fill="url(#cone)"/><ellipse cx="${CX}" cy="412" rx="62" ry="8" fill="none" stroke="#a9f0ff" stroke-opacity=".6"/><ellipse cx="${CX}" cy="412" rx="22" ry="3.5" fill="#a9f0ff" filter="url(#soft)"/>`);
+  p.push(`<path d="M${CX - 18} 324L${CX - 108} ${CY + 40}H${CX + 108}L${CX + 18} 324Z" fill="url(#cone)"/><ellipse cx="${CX}" cy="324" rx="62" ry="8" fill="none" stroke="#a9f0ff" stroke-opacity=".6"/><ellipse cx="${CX}" cy="324" rx="22" ry="3.5" fill="#a9f0ff" filter="url(#soft)"/>`);
   p.push(`<circle cx="${CX}" cy="${CY}" r="119" fill="none" stroke="#a9f0ff" stroke-opacity=".5" stroke-dasharray="2 9" class="spin"/><circle cx="${CX}" cy="${CY}" r="58" fill="#05141a" fill-opacity=".7" stroke="#a9f0ff" stroke-opacity=".5"/>`);
   ring.forEach((n, i) => {
     const lv = getLevel(n), len = [8, 17, 27, 38, 48][lv];
@@ -127,10 +119,10 @@ function generateStatus() {
     if (lv > 2) p.push(`<rect ${at} fill="${HOLO[lv - 1]}" opacity=".7" filter="url(#soft)"/>`);
     p.push(lv ? `<rect ${at} fill="${HOLO[lv - 1]}" fill-opacity="${Math.max(0.7, HOLO_FILL[lv - 1])}"/>` : `<rect ${at} fill="#2f9fd0" fill-opacity=".4"/>`);
   });
-  p.push(`<text x="${CX}" y="${CY + 8}" class="total" text-anchor="middle">${sum(ring.map((count) => ({ count }))).toLocaleString()}</text><text x="${CX}" y="${CY + 29}" class="best" text-anchor="middle">52 weeks</text>`);
+  p.push(`<text x="${CX}" y="${CY + 14}" class="total" text-anchor="middle">${sum(ring.map((count) => ({ count }))).toLocaleString()}</text>`);
 
   rows.forEach(([name, now, best], i) => {
-    const on = i === rows.length - 1, y = 112 + i * 62, mid = y + 23, angle = (-46 + i * 23) * Math.PI / 180;
+    const on = i === rows.length - 1, y = 24 + i * 62, mid = y + 23, angle = (-46 + i * 23) * Math.PI / 180;
     const x0 = CX + 119 * Math.cos(angle), y0 = CY + 119 * Math.sin(angle);
     p.push(`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${LIST_X - 32} ${mid}H${LIST_X - 12}" class="${on ? 'wire-on' : 'wire'}"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3" fill="${on ? HOLO[3] : '#a9f0ff'}"/>`);
     if (on) p.push(`<rect x="${LIST_X - 12}" y="${y - 6}" width="${LIST_W + 12}" height="58" fill="${HOLO[3]}" opacity=".5" filter="url(#glow)"/><rect x="${LIST_X - 12}" y="${y - 6}" width="${LIST_W + 12}" height="58" fill="${HOLO[3]}"/>`);
@@ -139,32 +131,27 @@ function generateStatus() {
     const w = LIST_W - (on ? 10 : 0), fill = best > 0 ? Math.min(1, now / best) * w : 0;
     p.push(`<rect x="${LIST_X}" y="${y + 30}" width="${w}" height="6" fill="${on ? '#03130d' : '#a9f0ff'}" fill-opacity=".25"/><rect x="${LIST_X}" y="${y + 30}" width="${fill.toFixed(1)}" height="6" fill="${on ? '#03130d' : '#a9f0ff'}"/>`);
   });
-  p.push(`<text x="${WIDTH - PAD}" y="106" class="best" text-anchor="end">now / personal best</text>`);
   p.push('</svg>');
   return p.join('\n');
 }
 
 // ─────────────────────────── 1. WEEK BOXES ───────────────────────────
 // One row per month (newest first), one box per week: days 1-7, 8-14, 15-21, 22-28, 29+.
-// The folded chart holds every older year and skips the big title and legend.
-function generateWeeks(list, folded = false) {
+function generateWeeks(list) {
   const rows = [...list].reverse().flatMap((y) => [
     { year: y.meta.year, total: y.profile.totalContributions },
     // a year without activity is just its heading
     ...(y.profile.totalContributions > 0 ? monthRows(y) : []),
   ]);
   const WIDTH = 480, PAD = 24, LABEL_W = 56, BOX_W = 58, BOX_H = 24, GAP = 5, ROW_H = BOX_H + GAP;
-  const HEADER_H = folded ? 24 : 84, FOOT_H = folded ? 18 : 52;
-  const HEIGHT = PAD + HEADER_H + rows.length * ROW_H + FOOT_H;
+  const FOOT_H = 18;
+  const HEIGHT = PAD + rows.length * ROW_H + FOOT_H;
   const boxX = (w) => PAD + LABEL_W + w * (BOX_W + GAP);
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
   p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<style>
-.title{fill:#e9fcff;font-size:26px;font-weight:700;letter-spacing:-0.4px}
-.subtitle{fill:${HOLO[3]};font-size:14px;font-weight:600}
-.muted{fill:#8fb4be;font-size:12px}
 .year{fill:#e9fcff;font-size:19px;font-weight:700}
 .month{fill:#a9cdd6;font-size:14px;font-weight:600}
 .month-cur{fill:${HOLO[3]};font-size:14px;font-weight:700}
@@ -173,20 +160,13 @@ function generateWeeks(list, folded = false) {
 .wire{stroke:#a9f0ff;stroke-opacity:.45;fill:none}.dot{fill:#a9f0ff}
 .edge{fill:none;stroke:#a9f0ff}
 </style>`);
-  if (!folded) {
-    p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">week by week</text>`);
-    p.push(`<text x="${PAD}" y="${PAD + 46}" class="subtitle">${grandTotal.toLocaleString()} W's since ${FIRST_YEAR}</text>`);
-  }
-  for (let w = 0; w < 5; w++) {
-    p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${PAD + HEADER_H - 10}" class="muted" text-anchor="middle">wk ${w + 1}</text>`);
-  }
 
-  let y = PAD + HEADER_H;
+  let y = PAD;
   for (const row of rows) {
     const textY = y + 17;
     if (!row.month) {
       p.push(`<text x="${PAD}" y="${textY + 1}" class="year">${row.year}</text>`);
-      p.push(`<text x="${boxX(0)}" y="${textY}" class="muted">${row.total.toLocaleString()} W's</text>`);
+      p.push(`<text x="${WIDTH - PAD}" y="${textY + 1}" class="year" text-anchor="end">${row.total.toLocaleString()}</text>`);
       y += ROW_H;
       continue;
     }
@@ -221,19 +201,6 @@ function generateWeeks(list, folded = false) {
     y += ROW_H;
   }
 
-  if (folded) return [...p, '</svg>'].join('\n');
-
-  const footY = y + 24;
-  p.push(`<text x="${PAD}" y="${footY}" class="muted">less</text>`);
-  for (let i = 0; i < 5; i++) {
-    const fill = i ? HOLO[i - 1] : HOLO_TINT[1];
-    p.push(`<rect x="${PAD + 30.5 + i * 20}" y="${footY - 11.5}" width="15" height="15" fill="${fill}" fill-opacity="${i ? HOLO_FILL[i - 1] : 0.13}" stroke="${fill}" stroke-opacity="${i ? 1 : 0.4}"/>`);
-  }
-  p.push(`<text x="${PAD + 134}" y="${footY}" class="muted">more</text>`);
-  const updated = new Date(current.meta.generatedAt).toLocaleDateString('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York',
-  });
-  p.push(`<text x="${WIDTH - PAD}" y="${footY}" class="muted" text-anchor="end">↻ refreshed ${escapeXml(updated)}</text>`);
   p.push('</svg>');
   return p.join('\n');
 }
@@ -242,7 +209,7 @@ function generateWeeks(list, folded = false) {
 const outputs = [
   ['status.svg', generateStatus()],
   ['weeks.svg', generateWeeks(OPEN_YEARS)],
-  ...(FOLDED_YEARS.length ? [['weeks-earlier.svg', generateWeeks(FOLDED_YEARS, true)]] : []),
+  ...(FOLDED_YEARS.length ? [['weeks-earlier.svg', generateWeeks(FOLDED_YEARS)]] : []),
 ];
 
 for (const [name, svg] of outputs) {
@@ -255,7 +222,7 @@ for (const [name, svg] of outputs) {
 const START = '<!-- folded-years:start (generated by scripts/generate-svg.js) -->';
 const END = '<!-- folded-years:end -->';
 const folded = FOLDED_YEARS.length === 0 ? '' : `<details>
-<summary>earlier years · ${FOLDED_YEARS.reduce((s, y) => s + y.profile.totalContributions, 0).toLocaleString()} W's</summary>
+<summary>${FIRST_YEAR} – ${YEAR - 2}</summary>
 <br />
 <p align="center">
   <img alt="contributions per week, ${FIRST_YEAR} to ${YEAR - 2}" src="./assets/weeks-earlier.svg" width="600" />
