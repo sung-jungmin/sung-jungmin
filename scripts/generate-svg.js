@@ -11,8 +11,6 @@ const years = readdirSync(join(ROOT, 'data'))
   .filter((f) => /^contributions-\d{4}\.json$/.test(f))
   .sort()
   .map((f) => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8')));
-// Leave out the oldest years if they have no activity at all.
-while (years.length > 1 && years[0].profile.totalContributions === 0) years.shift();
 const current = years.at(-1);
 const YEAR = current.meta.year;
 const FIRST_YEAR = years[0].meta.year;
@@ -20,6 +18,7 @@ const FIRST_YEAR = years[0].meta.year;
 // Personal bests, streak and weekday chart run across every year.
 const allMonths = years.flatMap((y) => y.months.map((m) => ({ ...m, year: y.meta.year })));
 const allDays = flattenDays(allMonths);
+const grandTotal = years.reduce((s, y) => s + y.profile.totalContributions, 0);
 const allTime = {
   streak: calcStreaks(allDays),
   bests: calcBests(allDays, allMonths),
@@ -50,15 +49,22 @@ const TODAY = todayInEst();
 const isCurrentMonth = (year, month) =>
   TODAY.startsWith(`${year}-${String(month).padStart(2, '0')}`);
 
-// Timeline rows, newest month first: a header row per year, then its months.
-const timeline = [...years].reverse().flatMap((y) => [
-  { year: y.meta.year, total: y.profile.totalContributions },
-  ...y.months
-    .filter((m) => `${y.meta.year}-${String(m.month).padStart(2, '0')}` <= TODAY.slice(0, 7))
-    .map((m) => ({ ...m, year: y.meta.year }))
-    .reverse(),
-]);
-const grandTotal = years.reduce((s, y) => s + y.profile.totalContributions, 0);
+// The current and previous year stay open on the page. Older years are folded.
+const OPEN_YEARS = years.filter((y) => y.meta.year >= YEAR - 1);
+const FOLDED_YEARS = years.filter((y) => y.meta.year < YEAR - 1);
+
+// Months of one year, newest first, up to the current month.
+const monthRows = (y) => y.months
+  .filter((m) => `${y.meta.year}-${String(m.month).padStart(2, '0')}` <= TODAY.slice(0, 7))
+  .map((m) => ({ ...m, year: y.meta.year }))
+  .reverse();
+
+const WEEK_THEME = {
+  bg: '#061a22', line: '#a9f0ff', accent: '#a9f0ff', current: '#16f0b4',
+  ink: '#eef3f4', mute: '#a7b6bb',
+  levels: ['#0b2f3a', '#17566a', '#2f8ea8', '#62c6df', '#a9f0ff'],
+  numbers: ['#eef3f4', '#03130d', '#03130d', '#03130d'], // on levels 1-4
+};
 
 // ─────────────────────────── -1. TAGLINE HERO ───────────────────────────
 function generateTagline() {
@@ -165,40 +171,45 @@ function generateStatsHero() {
 
 // ─────────────────────────── 1. WEEK BOXES ───────────────────────────
 // One row per month (newest first), one box per week: days 1-7, 8-14, 15-21, 22-28, 29+.
-function generateWeeks() {
+// A folded year has its name and total in the README, so its chart is rows only.
+function generateWeeks(list, folded = false) {
+  const T = WEEK_THEME;
+  const rows = [...list].reverse().flatMap((y) => [
+    ...(folded ? [] : [{ year: y.meta.year, total: y.profile.totalContributions }]),
+    ...monthRows(y),
+  ]);
   const WIDTH = 480, PAD = 24, LABEL_W = 56, BOX_W = 58, BOX_H = 24, GAP = 5, ROW_H = BOX_H + GAP;
-  const HEADER_H = 84, FOOT_H = 52;
-  const HEIGHT = PAD + HEADER_H + timeline.length * ROW_H + FOOT_H;
+  const HEADER_H = folded ? 24 : 84, FOOT_H = folded ? 18 : 52;
+  const HEIGHT = PAD + HEADER_H + rows.length * ROW_H + FOOT_H;
   const boxX = (w) => PAD + LABEL_W + w * (BOX_W + GAP);
   const getLevel = (c) => c === 0 ? 0 : c <= 5 ? 1 : c <= 15 ? 2 : c <= 30 ? 3 : 4;
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
   p.push(`<style>
-.title{fill:#181818;font-size:26px;font-family:${FONT_SERIF};letter-spacing:-0.4px}
-.subtitle{fill:#CC785C;font-size:14px;font-weight:600}
-.muted{fill:#77736A;font-size:12px}
-.year{fill:#181818;font-size:19px;font-family:${FONT_SERIF}}
-.month{fill:#5A574E;font-size:14px;font-weight:600}
-.month-cur{fill:#CC785C;font-size:14px;font-weight:700}
-.total{fill:#181818;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
-.n{font-size:13px;font-weight:600}
-.n1,.n2{fill:#181818}.n3,.n4{fill:#FFFFFF}
-.future{fill:none;stroke:#E0DCC9}
-.c0{fill:#EEE9DC}.c1{fill:#F0D5B4}.c2{fill:#E5B388}.c3{fill:#B8623F}.c4{fill:#8F4A32}
-@media (prefers-color-scheme: dark){
-.title,.year,.total{fill:#F0EEE6}.subtitle,.month-cur{fill:#E5947A}.muted,.month{fill:#A19E92}
-.n1,.n2{fill:#F0EEE6}.n3,.n4{fill:#181818}.future{stroke:#3D3A33}
-.c0{fill:#26241F}.c1{fill:#3D2E22}.c2{fill:#7A4A33}.c3{fill:#CC785C}.c4{fill:#F0B39C}}
+.title{fill:${T.ink};font-size:26px;font-weight:700;letter-spacing:-0.4px}
+.subtitle{fill:${T.accent};font-size:14px;font-weight:600}
+.muted{fill:${T.mute};font-size:12px}
+.year{fill:${T.ink};font-size:19px;font-weight:700}
+.month{fill:${T.mute};font-size:14px;font-weight:600}
+.month-cur{fill:${T.current};font-size:14px;font-weight:700}
+.total{fill:${T.ink};font-size:14px;font-weight:700}
+.n{font-size:13px;font-weight:700}
+${T.numbers.map((c, i) => `.n${i + 1}{fill:${c}}`).join('')}
+.future{fill:none;stroke:${T.line};stroke-opacity:.35}
+${T.levels.map((c, i) => `.c${i}{fill:${c}}`).join('')}
 </style>`);
-  p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">week by week · newest first</text>`);
-  p.push(`<text x="${PAD}" y="${PAD + 46}" class="subtitle">${grandTotal.toLocaleString()} W's since Jan ${FIRST_YEAR}</text>`);
+  p.push(`<rect width="${WIDTH}" height="${HEIGHT}" fill="${T.bg}"/><rect width="${WIDTH}" height="3" fill="${T.line}"/>`);
+  if (!folded) {
+    p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">week by week · newest first</text>`);
+    p.push(`<text x="${PAD}" y="${PAD + 46}" class="subtitle">${grandTotal.toLocaleString()} W's since ${FIRST_YEAR}</text>`);
+  }
   for (let w = 0; w < 5; w++) {
-    p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${PAD + 74}" class="muted" text-anchor="middle">wk ${w + 1}</text>`);
+    p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${PAD + HEADER_H - 10}" class="muted" text-anchor="middle">wk ${w + 1}</text>`);
   }
 
   let y = PAD + HEADER_H;
-  for (const row of timeline) {
+  for (const row of rows) {
     const textY = y + 17;
     if (!row.month) {
       p.push(`<text x="${PAD}" y="${textY + 1}" class="year">${row.year}</text>`);
@@ -212,12 +223,12 @@ function generateWeeks() {
     for (let w = 0; w < weeks; w++) {
       const days = row.days.filter((d) => Math.floor((Number(d.date.slice(8)) - 1) / 7) === w);
       if (days.length === 0) { // not here yet
-        p.push(`<rect x="${boxX(w) + 0.5}" y="${y + 0.5}" width="${BOX_W - 1}" height="${BOX_H - 1}" rx="5" class="future"/>`);
+        p.push(`<rect x="${boxX(w) + 0.5}" y="${y + 0.5}" width="${BOX_W - 1}" height="${BOX_H - 1}" rx="2" class="future"/>`);
         continue;
       }
       const count = days.reduce((s, d) => s + d.count, 0);
       const lv = getLevel(count);
-      p.push(`<rect x="${boxX(w)}" y="${y}" width="${BOX_W}" height="${BOX_H}" rx="5" class="c${lv}"><title>${escapeXml(row.name)} ${row.year}, week ${w + 1}: ${count}</title></rect>`);
+      p.push(`<rect x="${boxX(w)}" y="${y}" width="${BOX_W}" height="${BOX_H}" rx="2" class="c${lv}"><title>${escapeXml(row.name)} ${row.year}, week ${w + 1}: ${count}</title></rect>`);
       if (count > 0) p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${textY}" class="n n${lv}" text-anchor="middle">${count}</text>`);
     }
     if (row.totalContributions > 0) {
@@ -225,6 +236,8 @@ function generateWeeks() {
     }
     y += ROW_H;
   }
+
+  if (folded) return [...p, '</svg>'].join('\n');
 
   const footY = y + 24;
   p.push(`<text x="${PAD}" y="${footY}" class="muted">less</text>`);
@@ -455,7 +468,9 @@ const outputs = [
   ['stats-hero.svg', generateStatsHero()],
   ['activity.svg', generateActivity()],
   ['bests.svg', generateBests()],
-  ['weeks.svg', generateWeeks()],
+  ['weeks.svg', generateWeeks(OPEN_YEARS)],
+  ...FOLDED_YEARS.filter((y) => y.profile.totalContributions > 0)
+    .map((y) => [`weeks-${y.meta.year}.svg`, generateWeeks([y], true)]),
 ];
 
 for (const [name, svg] of outputs) {
@@ -463,3 +478,24 @@ for (const [name, svg] of outputs) {
   writeFileSync(path, svg, 'utf8');
   console.log(`Generated ${name} (${svg.length} bytes)`);
 }
+
+// ─────────────────────────── FOLDED YEARS IN THE README ───────────────────────────
+const START = '<!-- folded-years:start (generated by scripts/generate-svg.js) -->';
+const END = '<!-- folded-years:end -->';
+const folded = [...FOLDED_YEARS].reverse().map(({ meta: { year }, profile: { totalContributions: n } }) =>
+  n === 0
+    ? `<p align="center"><sub>${year} · no activity</sub></p>\n`
+    : `<details>
+<summary><strong>${year}</strong> · ${n.toLocaleString()} W's</summary>
+<br />
+<p align="center">
+  <img alt="${year} contributions per week, newest month first" src="./assets/weeks-${year}.svg" width="480" />
+</p>
+</details>\n`).join('\n');
+
+const readmePath = join(ROOT, 'README.md');
+const readme = readFileSync(readmePath, 'utf8');
+const startAt = readme.indexOf(START);
+const endAt = readme.indexOf(END);
+if (startAt < 0 || endAt < startAt) throw new Error('README.md is missing the folded-years markers');
+writeFileSync(readmePath, `${readme.slice(0, startAt)}${START}\n\n${folded}\n${readme.slice(endAt)}`, 'utf8');

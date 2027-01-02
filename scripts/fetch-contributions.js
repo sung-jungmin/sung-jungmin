@@ -8,7 +8,6 @@ const ROOT = join(__dirname, '..');
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const TARGET_LOGIN = process.env.TARGET_LOGIN || 'sung-jungmin';
-const START_YEAR = 2025;
 
 if (!GITHUB_TOKEN) {
   console.error('Error: GITHUB_TOKEN environment variable is required');
@@ -41,6 +40,8 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
   }
 }
 `;
+
+const CREATED_QUERY = `query($login: String!) { user(login: $login) { createdAt } }`;
 
 async function graphql(query, variables) {
   const response = await fetch('https://api.github.com/graphql', {
@@ -115,7 +116,10 @@ async function main() {
   mkdirSync(dataDir, { recursive: true });
 
   const currentYear = Number(todayInEst().slice(0, 4));
-  for (let year = START_YEAR; year <= currentYear; year++) {
+  // Start from the year the GitHub account was created.
+  const { user } = await graphql(CREATED_QUERY, { login: TARGET_LOGIN });
+  const startYear = Number(user.createdAt.slice(0, 4));
+  for (let year = startYear; year <= currentYear; year++) {
     const path = join(dataDir, `contributions-${year}.json`);
     if (existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).meta.final) {
       console.log(`${year}: final, skipped`);
