@@ -29,8 +29,8 @@
 .avg-line{stroke:#a9f0ff;stroke-opacity:.6;stroke-dasharray:3 3}
 </style>
 <text x="40" y="62" class="title">when i actually lock in · EST</text>
-<text x="40" y="88" class="subtitle">270 W's since 2022 · all contributions counted (private org repos too, no cap)</text>
-<line x1="344.02332361516034" y1="114" x2="344.02332361516034" y2="432" class="avg-line"><title>even distribution = 14.3% per day</title></line>
+<text x="40" y="88" class="subtitle">272 W's since 2022 · all contributions counted (private org repos too, no cap)</text>
+<line x1="345.8309037900874" y1="114" x2="345.8309037900874" y2="432" class="avg-line"><title>even distribution = 14.3% per day</title></line>
 <text x="90" y="148" class="day-label" text-anchor="end">Mon</text>
 <rect x="100" y="126" width="620" height="24" class="bar-bg"/>
 <rect x="100" y="126" width="183.46938775510205" height="24" fill="#14a583" opacity="0.35" filter="url(#glow)"/><rect x="100" y="126" width="183.46938775510205" height="24" fill="#14a583" fill-opacity="0.62" stroke="#16f0b4" stroke-opacity=".8"><title>Monday: 29 contributions (10.7%)</title></rect><rect x="100" y="126" width="183.46938775510205" height="24" fill="url(#scan)"/>
@@ -38,9 +38,9 @@
 <text x="860" y="148" class="pct" text-anchor="end">10.7%</text>
 <text x="90" y="192" class="day-label" text-anchor="end">Tue</text>
 <rect x="100" y="170" width="620" height="24" class="bar-bg"/>
-<rect x="100" y="170" width="113.87755102040816" height="24" fill="#12806a" fill-opacity="0.42" stroke="#16f0b4" stroke-opacity=".8"><title>Tuesday: 18 contributions (6.7%)</title></rect><rect x="100" y="170" width="113.87755102040816" height="24" fill="url(#scan)"/>
+<rect x="100" y="170" width="113.87755102040816" height="24" fill="#12806a" fill-opacity="0.42" stroke="#16f0b4" stroke-opacity=".8"><title>Tuesday: 18 contributions (6.6%)</title></rect><rect x="100" y="170" width="113.87755102040816" height="24" fill="url(#scan)"/>
 <text x="802" y="192" class="count" text-anchor="end">18</text>
-<text x="860" y="192" class="pct" text-anchor="end">6.7%</text>
+<text x="860" y="192" class="pct" text-anchor="end">6.6%</text>
 <text x="90" y="236" class="day-label" text-anchor="end">Wed</text>
 <rect x="100" y="214" width="620" height="24" class="bar-bg"/>
 <rect x="100" y="214" width="126.53061224489797" height="24" fill="#12806a" fill-opacity="0.42" stroke="#16f0b4" stroke-opacity=".8"><title>Wednesday: 20 contributions (7.4%)</title></rect><rect x="100" y="214" width="126.53061224489797" height="24" fill="url(#scan)"/>
@@ -48,9 +48,9 @@
 <text x="860" y="236" class="pct" text-anchor="end">7.4%</text>
 <text x="90" y="280" class="day-label" text-anchor="end">Thu</text>
 <rect x="100" y="258" width="620" height="24" class="bar-bg"/>
-<rect x="100" y="258" width="240.40816326530611" height="24" fill="#14a583" opacity="0.35" filter="url(#glow)"/><rect x="100" y="258" width="240.40816326530611" height="24" fill="#14a583" fill-opacity="0.62" stroke="#16f0b4" stroke-opacity=".8"><title>Thursday: 38 contributions (14.1%)</title></rect><rect x="100" y="258" width="240.40816326530611" height="24" fill="url(#scan)"/>
+<rect x="100" y="258" width="240.40816326530611" height="24" fill="#14a583" opacity="0.35" filter="url(#glow)"/><rect x="100" y="258" width="240.40816326530611" height="24" fill="#14a583" fill-opacity="0.62" stroke="#16f0b4" stroke-opacity=".8"><title>Thursday: 38 contributions (14.0%)</title></rect><rect x="100" y="258" width="240.40816326530611" height="24" fill="url(#scan)"/>
 <text x="802" y="280" class="count" text-anchor="end">38</text>
-<text x="860" y="280" class="pct" text-anchor="end">14.1%</text>
+<text x="860" y="280" class="pct" text-anchor="end">14.0%</text>
 <text x="90" y="324" class="day-label" text-anchor="end">Fri</text>
 <rect x="100" y="302" width="620" height="24" class="bar-bg"/>
 <rect x="100" y="302" width="139.18367346938774" height="24" fill="#12806a" fill-opacity="0.42" stroke="#16f0b4" stroke-opacity=".8"><title>Friday: 22 contributions (8.1%)</title></rect><rect x="100" y="302" width="139.18367346938774" height="24" fill="url(#scan)"/>
@@ -58,13 +58,13 @@
 <text x="860" y="324" class="pct" text-anchor="end">8.1%</text>
 <text x="90" y="368" class="day-label" text-anchor="end">Sat</text>
 <rect x="100" y="346" width="620" height="24" class="bar-bg"/>
-<rect x="100" y="346" width="284.6938775510204" height="24" fill="#14a583" opacity="0.35" filter="url(#glow)"/><rect x="100" y="346" width="284.6938775510204" height="24" fill="#14a583" fill-opacity="0.62" stroke="#16f0b4" stroke-opacity=".8"><title>Saturday: 45 contributions (16.7%)</title></rect><rect x="100" y="346" width="284.6938775510204" height="24" fill="url(#scan)"/>
-<text x="802" y="368" class="count" text-anchor="end">45</text>
-<text x="860" y="368" class="pct" text-anchor="end">16.7%</text>
+<rect x="100" y="346" width="297.3469387755102" height="24" fill="#14a583" opacity="0.35" filter="url(#glow)"/><rect x="100" y="346" width="297.3469387755102" height="24" fill="#14a583" fill-opacity="0.62" stroke="#16f0b4" stroke-opacity=".8"><title>Saturday: 47 contributions (17.3%)</title></rect><rect x="100" y="346" width="297.3469387755102" height="24" fill="url(#scan)"/>
+<text x="802" y="368" class="count" text-anchor="end">47</text>
+<text x="860" y="368" class="pct" text-anchor="end">17.3%</text>
 <text x="90" y="412" class="day-label-peak" text-anchor="end">Sun</text>
 <rect x="100" y="390" width="620" height="24" class="bar-bg"/>
-<rect x="100" y="390" width="620" height="24" fill="#16f0b4" opacity="0.9" filter="url(#glow)"/><rect x="100" y="390" width="620" height="24" fill="#16f0b4" fill-opacity="1" stroke="#16f0b4" stroke-opacity=".8"><title>Sunday: 98 contributions (36.3%)</title></rect><rect x="100" y="390" width="620" height="24" fill="url(#scan)"/>
+<rect x="100" y="390" width="620" height="24" fill="#16f0b4" opacity="0.9" filter="url(#glow)"/><rect x="100" y="390" width="620" height="24" fill="#16f0b4" fill-opacity="1" stroke="#16f0b4" stroke-opacity=".8"><title>Sunday: 98 contributions (36.0%)</title></rect><rect x="100" y="390" width="620" height="24" fill="url(#scan)"/>
 <text x="802" y="412" class="count" text-anchor="end">98</text>
-<text x="860" y="412" class="pct-peak" text-anchor="end">36.3%</text>
-<text x="40" y="452" class="foot">peak grind day: <tspan class="foot-accent">Sunday</tspan> · 36.3% of the chaos · dashed line = even split</text>
+<text x="860" y="412" class="pct-peak" text-anchor="end">36.0%</text>
+<text x="40" y="452" class="foot">peak grind day: <tspan class="foot-accent">Sunday</tspan> · 36.0% of the chaos · dashed line = even split</text>
 </svg>
