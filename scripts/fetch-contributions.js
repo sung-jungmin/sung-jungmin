@@ -8,7 +8,7 @@ const ROOT = join(__dirname, '..');
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const TARGET_LOGIN = process.env.TARGET_LOGIN || 'sung-jungmin';
-const START_YEAR = 2026;
+const START_YEAR = 2025;
 
 if (!GITHUB_TOKEN) {
   console.error('Error: GITHUB_TOKEN environment variable is required');
