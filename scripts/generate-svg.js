@@ -1,13 +1,28 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { flattenDays, todayInEst, calcStreaks, calcBests, calcYearProgress, calcWeekdayDistribution } from './stats.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
-const data = JSON.parse(
-  readFileSync(join(ROOT, 'data', 'contributions-2026.json'), 'utf8')
-);
+// One file per year, oldest first. The last one is the current year.
+const years = readdirSync(join(ROOT, 'data'))
+  .filter((f) => /^contributions-\d{4}\.json$/.test(f))
+  .sort()
+  .map((f) => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8')));
+const current = years.at(-1);
+const YEAR = current.meta.year;
+const FIRST_YEAR = years[0].meta.year;
+
+// Personal bests, streak and weekday chart run across every year.
+const allMonths = years.flatMap((y) => y.months.map((m) => ({ ...m, year: y.meta.year })));
+const allDays = flattenDays(allMonths);
+const allTime = {
+  streak: calcStreaks(allDays),
+  bests: calcBests(allDays, allMonths),
+  weekdayDistribution: calcWeekdayDistribution(allDays),
+};
 
 const ASSETS = join(ROOT, 'assets');
 mkdirSync(ASSETS, { recursive: true });
@@ -24,17 +39,14 @@ function escapeXml(s) {
 
 function fmtDate(yyyymmdd) {
   if (!yyyymmdd) return '—';
-  const [, m, d] = yyyymmdd.split('-');
+  const [y, m, d] = yyyymmdd.split('-');
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${months[parseInt(m,10)-1]} ${parseInt(d,10)}`;
+  return `${months[parseInt(m,10)-1]} ${parseInt(d,10)}, ${y}`;
 }
 
-function currentMonthEst() {
-  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric' });
-  return parseInt(fmt.format(new Date()), 10);
-}
-
-const CUR_MONTH = currentMonthEst();
+const TODAY = todayInEst();
+const isCurrentMonth = (year, month) =>
+  TODAY.startsWith(`${year}-${String(month).padStart(2, '0')}`);
 
 // ─────────────────────────── -1. TAGLINE HERO ───────────────────────────
 function generateTagline() {
@@ -64,14 +76,15 @@ function generateTagline() {
 // ─────────────────────────── 0. STATS HERO ───────────────────────────
 function generateStatsHero() {
   const WIDTH = 900, HEIGHT = 230;
-  const total = data.profile.totalContributions || 0;
-  const streak = data.streak ? data.streak.current : 0;
-  const wd = data.weekdayDistribution || [0,0,0,0,0,0,0];
+  const total = current.profile.totalContributions;
+  const streak = allTime.streak.current;
+  const wd = calcWeekdayDistribution(flattenDays(current.months));
   let peakIdx = 0;
   for (let i = 1; i < 7; i++) if (wd[i] > wd[peakIdx]) peakIdx = i;
   const peakDay = wd[peakIdx] > 0 ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][peakIdx] : '—';
-  const progress = data.yearProgress || 0;
-  const pace = progress > 0 ? Math.round(total / (progress / 100)) : 0;
+  const progress = calcYearProgress(YEAR);
+  // The first week is too short to project a whole year from.
+  const pace = progress > 2 ? Math.round(total / (progress / 100)) : 0;
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
@@ -100,7 +113,7 @@ function generateStatsHero() {
 </style>`);
 
   const cols = [
-    { x: 150, label: 'total contributions',  value: total.toLocaleString(), valueClass: 'num',       unit: `W's in 2026 so far` },
+    { x: 150, label: 'total contributions',  value: total.toLocaleString(), valueClass: 'num',       unit: `W's in ${YEAR} so far` },
     { x: 450, label: 'on streak rn',         value: streak.toString(),       valueClass: 'num-coral', unit: streak === 0 ? 'go touch grass' : streak === 1 ? 'day going' : 'days going', pulse: streak > 0 },
     { x: 750, label: 'peak grind day',       value: peakDay,                 valueClass: 'num-text',  unit: peakDay === '—' ? 'no data yet' : 'most active weekday' },
   ];
@@ -122,7 +135,7 @@ function generateStatsHero() {
   p.push(`<line x1="${barX}" y1="166" x2="${barX + barW}" y2="166" class="divider"/>`);
 
   const barY = 196, barH = 10;
-  p.push(`<text x="${barX}" y="${barY - 8}" class="progress-label">2026 progress</text>`);
+  p.push(`<text x="${barX}" y="${barY - 8}" class="progress-label">${YEAR} progress</text>`);
   p.push(`<text x="${barX + barW}" y="${barY - 8}" class="progress-pct" text-anchor="end">${progress.toFixed(1)}%</text>`);
   if (pace > 0) {
     p.push(`<text x="${barX + barW / 2}" y="${barY - 8}" class="progress-meta" text-anchor="middle">on pace for ~${pace.toLocaleString()} by EOY</text>`);
@@ -139,7 +152,8 @@ function generateStatsHero() {
 }
 
 // ─────────────────────────── 1. CALENDAR ───────────────────────────
-function generateCalendar() {
+function generateCalendar(data) {
+  const year = data.meta.year;
   const PAD = 40, CELL = 18, GAP = 4, STEP = CELL + GAP;
   const LABEL_W = 56, COUNT_W = 76, DAYS = 31;
   const HEADER_H = 76, DAY_HEADER_H = 22, ROW_H = STEP, LEGEND_H = 32, FOOTER_H = 26;
@@ -160,15 +174,17 @@ function generateCalendar() {
 .month-label-cur{fill:#CC785C;font-size:14px;font-weight:700}
 .month-count{fill:#181818;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
 .legend-label{fill:#5A574E;font-size:12px}
+.future{fill:none;stroke:#EEE9DC}
 .c0{fill:#EEE9DC}.c1{fill:#F0D5B4}.c2{fill:#E5B388}.c3{fill:#CC785C}.c4{fill:#A85A3F}
 @media (prefers-color-scheme: dark){
 .title{fill:#F0EEE6}.subtitle{fill:#E5947A}.muted{fill:#5A574E}.daynum{fill:#5A574E}
 .month-label{fill:#A19E92}.month-label-cur{fill:#E5947A}.month-count{fill:#F0EEE6}
 .legend-label{fill:#A19E92}
+.future{stroke:#26241F}
 .c0{fill:#26241F}.c1{fill:#3D2E22}.c2{fill:#7A4A33}.c3{fill:#CC785C}.c4{fill:#E5947A}}
 </style>`);
 
-  p.push(`<text x="${PAD}" y="${PAD + 26}" class="title">2026 · vertical lock-in</text>`);
+  p.push(`<text x="${PAD}" y="${PAD + 26}" class="title">${year} · vertical lock-in</text>`);
   p.push(`<text x="${PAD}" y="${PAD + 52}" class="subtitle">${data.profile.totalContributions.toLocaleString()} W's · @${escapeXml(data.profile.login)}</text>`);
 
   const dayHdrY = PAD + HEADER_H + 14;
@@ -181,7 +197,7 @@ function generateCalendar() {
 
   let rowTop = PAD + HEADER_H + DAY_HEADER_H;
   for (const m of data.months) {
-    const isCur = m.month === CUR_MONTH;
+    const isCur = isCurrentMonth(year, m.month);
     const labelY = rowTop + CELL - 4;
     const labelClass = isCur ? 'month-label-cur' : 'month-label';
     const labelText = isCur ? `▸ ${escapeXml(m.name)}` : escapeXml(m.name);
@@ -192,6 +208,12 @@ function generateCalendar() {
       const x = PAD + LABEL_W + idx * STEP;
       p.push(`<rect x="${x}" y="${rowTop}" width="${CELL}" height="${CELL}" rx="2.5" class="c${lv}"/>`);
       idx++;
+    }
+    // Days that haven't happened yet: outline only.
+    const daysInMonth = new Date(Date.UTC(year, m.month, 0)).getUTCDate();
+    for (; idx < daysInMonth; idx++) {
+      const x = PAD + LABEL_W + idx * STEP;
+      p.push(`<rect x="${x + 0.5}" y="${rowTop + 0.5}" width="${CELL - 1}" height="${CELL - 1}" rx="2.5" class="future"/>`);
     }
     if (m.totalContributions > 0) {
       const cx = PAD + LABEL_W + DAYS * STEP - GAP + 8;
@@ -219,7 +241,8 @@ function generateCalendar() {
 }
 
 // ─────────────────────────── 2. MONTHLY BAR CHART ───────────────────────────
-function generateMonthly() {
+function generateMonthly(data) {
+  const year = data.meta.year;
   const months = data.months || [];
   const max = Math.max(1, ...months.map(m => m.totalContributions || 0));
   const total = months.reduce((s, m) => s + (m.totalContributions || 0), 0);
@@ -269,7 +292,7 @@ function generateMonthly() {
 .b0{fill:#33312B}.b1{fill:#3D2E22}.b2{fill:#7A4A33}.b3{fill:#CC785C}.b4{fill:#E5947A}}
 </style>`);
 
-  p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">monthly grind chart</text>`);
+  p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">${year} · monthly grind chart</text>`);
   p.push(`<text x="${PAD}" y="${PAD + 48}" class="subtitle">${total.toLocaleString()} W's across the year · longer bar = harder i went</text>`);
 
   const gridTop = PAD + HEAD_H - 6;
@@ -285,7 +308,7 @@ function generateMonthly() {
     const cnt = m.totalContributions || 0;
     const bw = max > 0 ? (cnt / max) * BAR_AREA : 0;
     const lv = getLevel(cnt);
-    const isCur = m.month === CUR_MONTH;
+    const isCur = isCurrentMonth(year, m.month);
     const cy = y + BAR_H + 4;
     const lblClass = isCur ? 'month-label-cur' : 'month-label';
     const lblText = isCur ? `▸ ${escapeXml(m.name)}` : escapeXml(m.name);
@@ -322,7 +345,7 @@ function generateMonthly() {
 function generateActivity() {
   const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dayFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  const buckets = data.weekdayDistribution || [0,0,0,0,0,0,0];
+  const buckets = allTime.weekdayDistribution;
   const total = buckets.reduce((s, v) => s + v, 0);
   const max = Math.max(1, ...buckets);
 
@@ -378,7 +401,7 @@ function generateActivity() {
 </style>`);
 
   p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">when i actually lock in · EST</text>`);
-  p.push(`<text x="${PAD}" y="${PAD + 48}" class="subtitle">${total.toLocaleString()} W's in 2026 · all contributions counted (private org repos too, no cap)</text>`);
+  p.push(`<text x="${PAD}" y="${PAD + 48}" class="subtitle">${total.toLocaleString()} W's since ${FIRST_YEAR} · all contributions counted (private org repos too, no cap)</text>`);
 
   const refValue = total / 7;
   if (total > 0 && refValue > 0) {
@@ -433,8 +456,8 @@ function generateActivity() {
 // ─────────────────────────── 4. PERSONAL BESTS ───────────────────────────
 function generateBests() {
   const WIDTH = 900, HEIGHT = 200;
-  const b = data.bests || {};
-  const s = data.streak || { longest: 0, current: 0, longestStart: null, longestEnd: null };
+  const b = allTime.bests;
+  const s = allTime.streak;
   const isActive = (s.current || 0) > 0;
 
   const cards = [
@@ -449,7 +472,7 @@ function generateBests() {
       icon: '📅',
       label: 'best month',
       value: b.bestMonth ? `${b.bestMonth.count}` : '—',
-      unit: b.bestMonth ? `in ${b.bestMonth.name}` : 'no data yet',
+      unit: b.bestMonth ? `in ${b.bestMonth.name} ${b.bestMonth.year}` : 'no data yet',
       featured: false,
     },
     {
@@ -470,8 +493,8 @@ function generateBests() {
     {
       icon: '🚀',
       label: 'first activity',
-      value: b.firstActivity ? fmtDate(b.firstActivity.date) : '—',
-      unit: b.firstActivity ? `kicked off 2026` : 'not started',
+      value: b.firstActivity ? fmtDate(b.firstActivity.date).split(',')[0] : '—',
+      unit: b.firstActivity ? `kicked off ${b.firstActivity.date.slice(0, 4)}` : 'not started',
       featured: false,
     },
   ];
@@ -531,10 +554,12 @@ function generateBests() {
 const outputs = [
   ['tagline.svg', generateTagline()],
   ['stats-hero.svg', generateStatsHero()],
-  ['calendar-2026.svg', generateCalendar()],
-  ['monthly.svg', generateMonthly()],
   ['activity.svg', generateActivity()],
   ['bests.svg', generateBests()],
+  ...years.flatMap((y) => [
+    [`calendar-${y.meta.year}.svg`, generateCalendar(y)],
+    [`monthly-${y.meta.year}.svg`, generateMonthly(y)],
+  ]),
 ];
 
 for (const [name, svg] of outputs) {
@@ -542,3 +567,32 @@ for (const [name, svg] of outputs) {
   writeFileSync(path, svg, 'utf8');
   console.log(`Generated ${name} (${svg.length} bytes)`);
 }
+
+// ─────────────────────────── README YEAR SECTIONS ───────────────────────────
+// Newest year on top, earlier years kept below.
+const START = '<!-- years:start (generated by scripts/generate-svg.js) -->';
+const END = '<!-- years:end -->';
+const sections = years.map(({ meta: { year } }) => `## 📊 my ${year} era · two angles
+
+<sub>vertical scoreboard up top · monthly bars right below · same year, two flavors</sub>
+
+<p align="center">
+  <img alt="${year} vertical calendar — day by day, jan to dec" src="./assets/calendar-${year}.svg" width="100%" />
+</p>
+
+<br />
+
+<p align="center">
+  <img alt="${year} monthly grind chart — month-level totals" src="./assets/monthly-${year}.svg" width="100%" />
+</p>
+
+<br />
+`).reverse().join('\n');
+
+const readmePath = join(ROOT, 'README.md');
+const readme = readFileSync(readmePath, 'utf8');
+const startAt = readme.indexOf(START);
+const endAt = readme.indexOf(END);
+if (startAt < 0 || endAt < startAt) throw new Error('README.md is missing the years markers');
+writeFileSync(readmePath, `${readme.slice(0, startAt)}${START}\n\n${sections}\n${readme.slice(endAt)}`, 'utf8');
+console.log(`README years: ${years.map((y) => y.meta.year).join(', ')}`);

@@ -8,15 +8,17 @@
 .month-label-cur{fill:#CC785C;font-size:14px;font-weight:700}
 .month-count{fill:#181818;font-size:14px;font-weight:700;font-family:'Tiempos Headline', 'Source Serif Pro', Georgia, 'Times New Roman', serif}
 .legend-label{fill:#5A574E;font-size:12px}
+.future{fill:none;stroke:#EEE9DC}
 .c0{fill:#EEE9DC}.c1{fill:#F0D5B4}.c2{fill:#E5B388}.c3{fill:#CC785C}.c4{fill:#A85A3F}
 @media (prefers-color-scheme: dark){
 .title{fill:#F0EEE6}.subtitle{fill:#E5947A}.muted{fill:#5A574E}.daynum{fill:#5A574E}
 .month-label{fill:#A19E92}.month-label-cur{fill:#E5947A}.month-count{fill:#F0EEE6}
 .legend-label{fill:#A19E92}
+.future{stroke:#26241F}
 .c0{fill:#26241F}.c1{fill:#3D2E22}.c2{fill:#7A4A33}.c3{fill:#CC785C}.c4{fill:#E5947A}}
 </style>
 <text x="40" y="66" class="title">2026 · vertical lock-in</text>
-<text x="40" y="92" class="subtitle">222 W's · @sung-jungmin</text>
+<text x="40" y="92" class="subtitle">202 W's · @sung-jungmin</text>
 <text x="105" y="130" class="daynum" text-anchor="middle">1</text>
 <text x="215" y="130" class="daynum" text-anchor="middle">6</text>
 <text x="325" y="130" class="daynum" text-anchor="middle">11</text>
@@ -24,7 +26,7 @@
 <text x="545" y="130" class="daynum" text-anchor="middle">21</text>
 <text x="655" y="130" class="daynum" text-anchor="middle">26</text>
 <text x="765" y="130" class="daynum" text-anchor="middle">31</text>
-<text x="86" y="152" class="month-label-cur" text-anchor="end">▸ Jan</text>
+<text x="86" y="152" class="month-label" text-anchor="end">Jan</text>
 <rect x="96" y="138" width="18" height="18" rx="2.5" class="c0"/>
 <rect x="118" y="138" width="18" height="18" rx="2.5" class="c0"/>
 <rect x="140" y="138" width="18" height="18" rx="2.5" class="c0"/>
