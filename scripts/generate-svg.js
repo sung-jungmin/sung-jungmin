@@ -1,13 +1,29 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { flattenDays, todayInEst, calcStreaks, calcBests, calcYearProgress, calcWeekdayDistribution } from './stats.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
-const data = JSON.parse(
-  readFileSync(join(ROOT, 'data', 'contributions-2026.json'), 'utf8')
-);
+// One file per year, oldest first. The last one is the current year.
+const years = readdirSync(join(ROOT, 'data'))
+  .filter((f) => /^contributions-\d{4}\.json$/.test(f))
+  .sort()
+  .map((f) => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8')));
+const current = years.at(-1);
+const YEAR = current.meta.year;
+const FIRST_YEAR = years[0].meta.year;
+
+// Personal bests, streak and weekday chart run across every year.
+const allMonths = years.flatMap((y) => y.months.map((m) => ({ ...m, year: y.meta.year })));
+const allDays = flattenDays(allMonths);
+const grandTotal = years.reduce((s, y) => s + y.profile.totalContributions, 0);
+const allTime = {
+  streak: calcStreaks(allDays),
+  bests: calcBests(allDays, allMonths),
+  weekdayDistribution: calcWeekdayDistribution(allDays),
+};
 
 const ASSETS = join(ROOT, 'assets');
 mkdirSync(ASSETS, { recursive: true });
@@ -24,17 +40,24 @@ function escapeXml(s) {
 
 function fmtDate(yyyymmdd) {
   if (!yyyymmdd) return '—';
-  const [, m, d] = yyyymmdd.split('-');
+  const [y, m, d] = yyyymmdd.split('-');
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${months[parseInt(m,10)-1]} ${parseInt(d,10)}`;
+  return `${months[parseInt(m,10)-1]} ${parseInt(d,10)}, ${y}`;
 }
 
-function currentMonthEst() {
-  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric' });
-  return parseInt(fmt.format(new Date()), 10);
-}
+const TODAY = todayInEst();
+const isCurrentMonth = (year, month) =>
+  TODAY.startsWith(`${year}-${String(month).padStart(2, '0')}`);
 
-const CUR_MONTH = currentMonthEst();
+// The current and previous year stay open on the page. Older years are folded.
+const OPEN_YEARS = years.filter((y) => y.meta.year >= YEAR - 1);
+const FOLDED_YEARS = years.filter((y) => y.meta.year < YEAR - 1);
+
+// Months of one year, newest first, up to the current month.
+const monthRows = (y) => y.months
+  .filter((m) => `${y.meta.year}-${String(m.month).padStart(2, '0')}` <= TODAY.slice(0, 7))
+  .map((m) => ({ ...m, year: y.meta.year }))
+  .reverse();
 
 // ─────────────────────────── -1. TAGLINE HERO ───────────────────────────
 function generateTagline() {
@@ -64,14 +87,15 @@ function generateTagline() {
 // ─────────────────────────── 0. STATS HERO ───────────────────────────
 function generateStatsHero() {
   const WIDTH = 900, HEIGHT = 230;
-  const total = data.profile.totalContributions || 0;
-  const streak = data.streak ? data.streak.current : 0;
-  const wd = data.weekdayDistribution || [0,0,0,0,0,0,0];
+  const total = current.profile.totalContributions;
+  const streak = allTime.streak.current;
+  const wd = calcWeekdayDistribution(flattenDays(current.months));
   let peakIdx = 0;
   for (let i = 1; i < 7; i++) if (wd[i] > wd[peakIdx]) peakIdx = i;
   const peakDay = wd[peakIdx] > 0 ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][peakIdx] : '—';
-  const progress = data.yearProgress || 0;
-  const pace = progress > 0 ? Math.round(total / (progress / 100)) : 0;
+  const progress = calcYearProgress(YEAR);
+  // The first week is too short to project a whole year from.
+  const pace = progress > 2 ? Math.round(total / (progress / 100)) : 0;
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
@@ -100,7 +124,7 @@ function generateStatsHero() {
 </style>`);
 
   const cols = [
-    { x: 150, label: 'total contributions',  value: total.toLocaleString(), valueClass: 'num',       unit: `W's in 2026 so far` },
+    { x: 150, label: 'total contributions',  value: total.toLocaleString(), valueClass: 'num',       unit: `W's in ${YEAR} so far` },
     { x: 450, label: 'on streak rn',         value: streak.toString(),       valueClass: 'num-coral', unit: streak === 0 ? 'go touch grass' : streak === 1 ? 'day going' : 'days going', pulse: streak > 0 },
     { x: 750, label: 'peak grind day',       value: peakDay,                 valueClass: 'num-text',  unit: peakDay === '—' ? 'no data yet' : 'most active weekday' },
   ];
@@ -122,7 +146,7 @@ function generateStatsHero() {
   p.push(`<line x1="${barX}" y1="166" x2="${barX + barW}" y2="166" class="divider"/>`);
 
   const barY = 196, barH = 10;
-  p.push(`<text x="${barX}" y="${barY - 8}" class="progress-label">2026 progress</text>`);
+  p.push(`<text x="${barX}" y="${barY - 8}" class="progress-label">${YEAR} progress</text>`);
   p.push(`<text x="${barX + barW}" y="${barY - 8}" class="progress-pct" text-anchor="end">${progress.toFixed(1)}%</text>`);
   if (pace > 0) {
     p.push(`<text x="${barX + barW / 2}" y="${barY - 8}" class="progress-meta" text-anchor="middle">on pace for ~${pace.toLocaleString()} by EOY</text>`);
@@ -138,182 +162,88 @@ function generateStatsHero() {
   return p.join('\n');
 }
 
-// ─────────────────────────── 1. CALENDAR ───────────────────────────
-function generateCalendar() {
-  const PAD = 40, CELL = 18, GAP = 4, STEP = CELL + GAP;
-  const LABEL_W = 56, COUNT_W = 76, DAYS = 31;
-  const HEADER_H = 76, DAY_HEADER_H = 22, ROW_H = STEP, LEGEND_H = 32, FOOTER_H = 26;
-  const CAL_W = LABEL_W + DAYS * CELL + (DAYS - 1) * GAP;
-  const WIDTH = PAD + CAL_W + 10 + COUNT_W + PAD;
-  const HEIGHT = PAD + HEADER_H + DAY_HEADER_H + 12 * ROW_H + LEGEND_H + FOOTER_H + PAD;
-
-  const getLevel = (c) => c === 0 ? 0 : c <= 3 ? 1 : c <= 7 ? 2 : c <= 15 ? 3 : 4;
-
-  const p = [];
-  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
-  p.push(`<style>
-.title{fill:#181818;font-size:28px;font-weight:400;font-family:${FONT_SERIF};letter-spacing:-0.6px}
-.subtitle{fill:#CC785C;font-size:15px;font-weight:600;letter-spacing:0.3px}
-.muted{fill:#A19E92;font-size:12px}
-.daynum{fill:#A19E92;font-size:11px}
-.month-label{fill:#5A574E;font-size:14px;font-weight:600}
-.month-label-cur{fill:#CC785C;font-size:14px;font-weight:700}
-.month-count{fill:#181818;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
-.legend-label{fill:#5A574E;font-size:12px}
-.c0{fill:#EEE9DC}.c1{fill:#F0D5B4}.c2{fill:#E5B388}.c3{fill:#CC785C}.c4{fill:#A85A3F}
-@media (prefers-color-scheme: dark){
-.title{fill:#F0EEE6}.subtitle{fill:#E5947A}.muted{fill:#5A574E}.daynum{fill:#5A574E}
-.month-label{fill:#A19E92}.month-label-cur{fill:#E5947A}.month-count{fill:#F0EEE6}
-.legend-label{fill:#A19E92}
-.c0{fill:#26241F}.c1{fill:#3D2E22}.c2{fill:#7A4A33}.c3{fill:#CC785C}.c4{fill:#E5947A}}
-</style>`);
-
-  p.push(`<text x="${PAD}" y="${PAD + 26}" class="title">2026 · vertical lock-in</text>`);
-  p.push(`<text x="${PAD}" y="${PAD + 52}" class="subtitle">${data.profile.totalContributions.toLocaleString()} W's · @${escapeXml(data.profile.login)}</text>`);
-
-  const dayHdrY = PAD + HEADER_H + 14;
-  for (let d = 1; d <= 31; d++) {
-    if (d === 1 || d === 31 || d % 5 === 1) {
-      const cx = PAD + LABEL_W + (d - 1) * STEP + CELL / 2;
-      p.push(`<text x="${cx}" y="${dayHdrY}" class="daynum" text-anchor="middle">${d}</text>`);
-    }
-  }
-
-  let rowTop = PAD + HEADER_H + DAY_HEADER_H;
-  for (const m of data.months) {
-    const isCur = m.month === CUR_MONTH;
-    const labelY = rowTop + CELL - 4;
-    const labelClass = isCur ? 'month-label-cur' : 'month-label';
-    const labelText = isCur ? `▸ ${escapeXml(m.name)}` : escapeXml(m.name);
-    p.push(`<text x="${PAD + LABEL_W - 10}" y="${labelY}" class="${labelClass}" text-anchor="end">${labelText}</text>`);
-    let idx = 0;
-    for (const day of m.days) {
-      const lv = getLevel(day.count);
-      const x = PAD + LABEL_W + idx * STEP;
-      p.push(`<rect x="${x}" y="${rowTop}" width="${CELL}" height="${CELL}" rx="2.5" class="c${lv}"/>`);
-      idx++;
-    }
-    if (m.totalContributions > 0) {
-      const cx = PAD + LABEL_W + DAYS * STEP - GAP + 8;
-      p.push(`<text x="${cx}" y="${labelY}" class="month-count">${m.totalContributions}</text>`);
-    }
-    rowTop += ROW_H;
-  }
-
-  const legendY = rowTop + 14;
-  const legendStart = PAD + LABEL_W;
-  p.push(`<text x="${legendStart}" y="${legendY + 14}" class="legend-label">less</text>`);
-  for (let i = 0; i < 5; i++) {
-    const lx = legendStart + 38 + i * (CELL + 5);
-    p.push(`<rect x="${lx}" y="${legendY + 2}" width="${CELL}" height="${CELL}" rx="2.5" class="c${i}"/>`);
-  }
-  p.push(`<text x="${legendStart + 38 + 5 * (CELL + 5) + 6}" y="${legendY + 14}" class="legend-label">more</text>`);
-
-  const updated = new Date(data.meta.generatedAt).toLocaleDateString('en-US', {
-    month: 'long', day: 'numeric', year: 'numeric',
-    timeZone: data.meta.timezone || 'America/New_York',
-  });
-  p.push(`<text x="${WIDTH - PAD}" y="${legendY + 14}" class="muted" text-anchor="end">↻ refreshed ${escapeXml(updated)} (EST)</text>`);
-  p.push('</svg>');
-  return p.join('\n');
-}
-
-// ─────────────────────────── 2. MONTHLY BAR CHART ───────────────────────────
-function generateMonthly() {
-  const months = data.months || [];
-  const max = Math.max(1, ...months.map(m => m.totalContributions || 0));
-  const total = months.reduce((s, m) => s + (m.totalContributions || 0), 0);
-
-  const WIDTH = 900, PAD = 40;
-  const HEAD_H = 80, ROW_H = 36, ROWS = 12, FOOT_H = 36;
-  const HEIGHT = PAD + HEAD_H + ROWS * ROW_H + FOOT_H + PAD;
-
-  const LABEL_W = 56;
-  const COUNT_W = 76;
-  const BAR_LEFT = PAD + LABEL_W;
-  const BAR_AREA = WIDTH - PAD - LABEL_W - COUNT_W - PAD;
-  const BAR_H = 20;
-
-  const getLevel = (c) => {
-    if (c === 0) return 0;
-    const r = c / max;
-    if (r <= 0.25) return 1;
-    if (r <= 0.50) return 2;
-    if (r <= 0.75) return 3;
-    return 4;
-  };
-
-  let bestIdx = 0;
-  for (let i = 1; i < months.length; i++) {
-    if ((months[i].totalContributions || 0) > (months[bestIdx].totalContributions || 0)) bestIdx = i;
-  }
+// ─────────────────────────── 1. WEEK BOXES ───────────────────────────
+// One row per month (newest first), one box per week: days 1-7, 8-14, 15-21, 22-28, 29+.
+// A folded year has its name and total in the README, so its chart is rows only.
+function generateWeeks(list, folded = false) {
+  const rows = [...list].reverse().flatMap((y) => [
+    ...(folded ? [] : [{ year: y.meta.year, total: y.profile.totalContributions }]),
+    ...monthRows(y),
+  ]);
+  const WIDTH = 480, PAD = 24, LABEL_W = 56, BOX_W = 58, BOX_H = 24, GAP = 5, ROW_H = BOX_H + GAP;
+  const HEADER_H = folded ? 24 : 84, FOOT_H = folded ? 18 : 52;
+  const HEIGHT = PAD + HEADER_H + rows.length * ROW_H + FOOT_H;
+  const boxX = (w) => PAD + LABEL_W + w * (BOX_W + GAP);
+  const getLevel = (c) => c === 0 ? 0 : c <= 5 ? 1 : c <= 15 ? 2 : c <= 30 ? 3 : 4;
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
   p.push(`<style>
-.title{fill:#181818;font-size:26px;font-weight:400;font-family:${FONT_SERIF};letter-spacing:-0.4px}
-.subtitle{fill:#5A574E;font-size:14px}
-.month-label{fill:#5A574E;font-size:14px;font-weight:600}
-.month-label-cur{fill:#CC785C;font-size:14px;font-weight:700}
-.count{fill:#181818;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
-.bar-bg{fill:#EEE9DC}
-.gridline{stroke:#E0DCC9;stroke-width:1;stroke-dasharray:2 3}
-.foot{fill:#5A574E;font-size:13px}
-.pct{fill:#CC785C;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
-.best-ring{fill:none;stroke:#CC785C;stroke-width:1.6}
-.b0{fill:#EEE9DC}.b1{fill:#F0D5B4}.b2{fill:#E5B388}.b3{fill:#CC785C}.b4{fill:#A85A3F}
+.title{fill:#181818;font-size:26px;font-family:${FONT_SERIF};letter-spacing:-0.4px}
+.subtitle{fill:#CC785C;font-size:14px;font-weight:600}
+.muted{fill:#77736A;font-size:12px}
+.year{fill:#181818;font-size:19px;font-family:${FONT_SERIF}}
+.month{fill:#5A574E;font-size:14px;font-weight:600}
+.month-cur{fill:#CC785C;font-size:14px;font-weight:700}
+.total{fill:#181818;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
+.n{font-size:13px;font-weight:600}
+.n1,.n2{fill:#181818}.n3,.n4{fill:#FFFFFF}
+.future{fill:none;stroke:#E0DCC9}
+.c0{fill:#EEE9DC}.c1{fill:#F0D5B4}.c2{fill:#E5B388}.c3{fill:#B8623F}.c4{fill:#8F4A32}
 @media (prefers-color-scheme: dark){
-.title{fill:#F0EEE6}.subtitle{fill:#A19E92}.month-label{fill:#A19E92}.month-label-cur{fill:#E5947A}
-.count{fill:#F0EEE6}.bar-bg{fill:#33312B}.gridline{stroke:#3D3A33}
-.foot{fill:#A19E92}.pct{fill:#E5947A}.best-ring{stroke:#E5947A}
-.b0{fill:#33312B}.b1{fill:#3D2E22}.b2{fill:#7A4A33}.b3{fill:#CC785C}.b4{fill:#E5947A}}
+.title,.year,.total{fill:#F0EEE6}.subtitle,.month-cur{fill:#E5947A}.muted,.month{fill:#A19E92}
+.n1,.n2{fill:#F0EEE6}.n3,.n4{fill:#181818}.future{stroke:#3D3A33}
+.c0{fill:#26241F}.c1{fill:#3D2E22}.c2{fill:#7A4A33}.c3{fill:#CC785C}.c4{fill:#F0B39C}}
 </style>`);
-
-  p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">monthly grind chart</text>`);
-  p.push(`<text x="${PAD}" y="${PAD + 48}" class="subtitle">${total.toLocaleString()} W's across the year · longer bar = harder i went</text>`);
-
-  const gridTop = PAD + HEAD_H - 6;
-  const gridBot = PAD + HEAD_H + ROWS * ROW_H + 4;
-  for (let q = 1; q <= 4; q++) {
-    const gx = BAR_LEFT + (q / 4) * BAR_AREA;
-    p.push(`<line x1="${gx}" y1="${gridTop}" x2="${gx}" y2="${gridBot}" class="gridline"/>`);
+  if (!folded) {
+    p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">week by week · newest first</text>`);
+    p.push(`<text x="${PAD}" y="${PAD + 46}" class="subtitle">${grandTotal.toLocaleString()} W's since ${FIRST_YEAR}</text>`);
+  }
+  for (let w = 0; w < 5; w++) {
+    p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${PAD + HEADER_H - 10}" class="muted" text-anchor="middle">wk ${w + 1}</text>`);
   }
 
-  let y = PAD + HEAD_H;
-  let bestY = 0, bestBw = 0;
-  months.forEach((m, i) => {
-    const cnt = m.totalContributions || 0;
-    const bw = max > 0 ? (cnt / max) * BAR_AREA : 0;
-    const lv = getLevel(cnt);
-    const isCur = m.month === CUR_MONTH;
-    const cy = y + BAR_H + 4;
-    const lblClass = isCur ? 'month-label-cur' : 'month-label';
-    const lblText = isCur ? `▸ ${escapeXml(m.name)}` : escapeXml(m.name);
-
-    p.push(`<text x="${PAD + LABEL_W - 10}" y="${cy}" class="${lblClass}" text-anchor="end">${lblText}</text>`);
-    p.push(`<rect x="${BAR_LEFT}" y="${y + 6}" width="${BAR_AREA}" height="${BAR_H}" rx="4" class="bar-bg"/>`);
-    if (bw > 0.5) {
-      p.push(`<rect x="${BAR_LEFT}" y="${y + 6}" width="${bw}" height="${BAR_H}" rx="4" class="b${lv}"><title>${escapeXml(m.name)}: ${cnt} contributions</title></rect>`);
+  let y = PAD + HEADER_H;
+  for (const row of rows) {
+    const textY = y + 17;
+    if (!row.month) {
+      p.push(`<text x="${PAD}" y="${textY + 1}" class="year">${row.year}</text>`);
+      p.push(`<text x="${boxX(0)}" y="${textY}" class="muted">${row.total.toLocaleString()} W's</text>`);
+      y += ROW_H;
+      continue;
     }
-    if (i === bestIdx && cnt > 0) {
-      bestY = y + 6;
-      bestBw = bw;
+    const cur = isCurrentMonth(row.year, row.month);
+    p.push(`<text x="${boxX(0) - 10}" y="${textY}" class="${cur ? 'month-cur' : 'month'}" text-anchor="end">${cur ? '▸ ' : ''}${escapeXml(row.name)}</text>`);
+    const weeks = Math.ceil(new Date(Date.UTC(row.year, row.month, 0)).getUTCDate() / 7);
+    for (let w = 0; w < weeks; w++) {
+      const days = row.days.filter((d) => Math.floor((Number(d.date.slice(8)) - 1) / 7) === w);
+      if (days.length === 0) { // not here yet
+        p.push(`<rect x="${boxX(w) + 0.5}" y="${y + 0.5}" width="${BOX_W - 1}" height="${BOX_H - 1}" rx="5" class="future"/>`);
+        continue;
+      }
+      const count = days.reduce((s, d) => s + d.count, 0);
+      const lv = getLevel(count);
+      p.push(`<rect x="${boxX(w)}" y="${y}" width="${BOX_W}" height="${BOX_H}" rx="5" class="c${lv}"><title>${escapeXml(row.name)} ${row.year}, week ${w + 1}: ${count}</title></rect>`);
+      if (count > 0) p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${textY}" class="n n${lv}" text-anchor="middle">${count}</text>`);
     }
-    p.push(`<text x="${WIDTH - PAD}" y="${cy}" class="count" text-anchor="end">${cnt > 0 ? cnt : ''}</text>`);
-
+    if (row.totalContributions > 0) {
+      p.push(`<text x="${WIDTH - PAD}" y="${textY}" class="total" text-anchor="end">${row.totalContributions}</text>`);
+    }
     y += ROW_H;
+  }
+
+  if (folded) return [...p, '</svg>'].join('\n');
+
+  const footY = y + 24;
+  p.push(`<text x="${PAD}" y="${footY}" class="muted">less</text>`);
+  for (let i = 0; i < 5; i++) {
+    p.push(`<rect x="${PAD + 30 + i * 20}" y="${footY - 12}" width="16" height="16" rx="3" class="c${i}"/>`);
+  }
+  p.push(`<text x="${PAD + 134}" y="${footY}" class="muted">more</text>`);
+  const updated = new Date(current.meta.generatedAt).toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York',
   });
-
-  if (bestBw > 0.5) {
-    p.push(`<rect x="${BAR_LEFT - 2}" y="${bestY - 2}" width="${bestBw + 4}" height="${BAR_H + 4}" rx="5" class="best-ring"/>`);
-  }
-
-  if (total > 0 && months[bestIdx]) {
-    p.push(`<text x="${PAD}" y="${y + 24}" class="foot">🏆 cooked the hardest in <tspan class="pct">${escapeXml(months[bestIdx].name)}</tspan> · ${months[bestIdx].totalContributions} contributions</text>`);
-  } else {
-    p.push(`<text x="${PAD}" y="${y + 24}" class="foot">no monthly data yet</text>`);
-  }
-
+  p.push(`<text x="${WIDTH - PAD}" y="${footY}" class="muted" text-anchor="end">↻ refreshed ${escapeXml(updated)} (EST)</text>`);
   p.push('</svg>');
   return p.join('\n');
 }
@@ -322,7 +252,7 @@ function generateMonthly() {
 function generateActivity() {
   const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const dayFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  const buckets = data.weekdayDistribution || [0,0,0,0,0,0,0];
+  const buckets = allTime.weekdayDistribution;
   const total = buckets.reduce((s, v) => s + v, 0);
   const max = Math.max(1, ...buckets);
 
@@ -378,7 +308,7 @@ function generateActivity() {
 </style>`);
 
   p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">when i actually lock in · EST</text>`);
-  p.push(`<text x="${PAD}" y="${PAD + 48}" class="subtitle">${total.toLocaleString()} W's in 2026 · all contributions counted (private org repos too, no cap)</text>`);
+  p.push(`<text x="${PAD}" y="${PAD + 48}" class="subtitle">${total.toLocaleString()} W's since ${FIRST_YEAR} · all contributions counted (private org repos too, no cap)</text>`);
 
   const refValue = total / 7;
   if (total > 0 && refValue > 0) {
@@ -433,8 +363,8 @@ function generateActivity() {
 // ─────────────────────────── 4. PERSONAL BESTS ───────────────────────────
 function generateBests() {
   const WIDTH = 900, HEIGHT = 200;
-  const b = data.bests || {};
-  const s = data.streak || { longest: 0, current: 0, longestStart: null, longestEnd: null };
+  const b = allTime.bests;
+  const s = allTime.streak;
   const isActive = (s.current || 0) > 0;
 
   const cards = [
@@ -449,7 +379,7 @@ function generateBests() {
       icon: '📅',
       label: 'best month',
       value: b.bestMonth ? `${b.bestMonth.count}` : '—',
-      unit: b.bestMonth ? `in ${b.bestMonth.name}` : 'no data yet',
+      unit: b.bestMonth ? `in ${b.bestMonth.name} ${b.bestMonth.year}` : 'no data yet',
       featured: false,
     },
     {
@@ -470,8 +400,8 @@ function generateBests() {
     {
       icon: '🚀',
       label: 'first activity',
-      value: b.firstActivity ? fmtDate(b.firstActivity.date) : '—',
-      unit: b.firstActivity ? `kicked off 2026` : 'not started',
+      value: b.firstActivity ? fmtDate(b.firstActivity.date).split(',')[0] : '—',
+      unit: b.firstActivity ? `kicked off ${b.firstActivity.date.slice(0, 4)}` : 'not started',
       featured: false,
     },
   ];
@@ -531,10 +461,11 @@ function generateBests() {
 const outputs = [
   ['tagline.svg', generateTagline()],
   ['stats-hero.svg', generateStatsHero()],
-  ['calendar-2026.svg', generateCalendar()],
-  ['monthly.svg', generateMonthly()],
   ['activity.svg', generateActivity()],
   ['bests.svg', generateBests()],
+  ['weeks.svg', generateWeeks(OPEN_YEARS)],
+  ...FOLDED_YEARS.filter((y) => y.profile.totalContributions > 0)
+    .map((y) => [`weeks-${y.meta.year}.svg`, generateWeeks([y], true)]),
 ];
 
 for (const [name, svg] of outputs) {
@@ -542,3 +473,24 @@ for (const [name, svg] of outputs) {
   writeFileSync(path, svg, 'utf8');
   console.log(`Generated ${name} (${svg.length} bytes)`);
 }
+
+// ─────────────────────────── FOLDED YEARS IN THE README ───────────────────────────
+const START = '<!-- folded-years:start (generated by scripts/generate-svg.js) -->';
+const END = '<!-- folded-years:end -->';
+const folded = [...FOLDED_YEARS].reverse().map(({ meta: { year }, profile: { totalContributions: n } }) =>
+  n === 0
+    ? `<p align="center"><sub>${year} · no activity</sub></p>\n`
+    : `<details>
+<summary><strong>${year}</strong> · ${n.toLocaleString()} W's</summary>
+<br />
+<p align="center">
+  <img alt="${year} contributions per week, newest month first" src="./assets/weeks-${year}.svg" width="480" />
+</p>
+</details>\n`).join('\n');
+
+const readmePath = join(ROOT, 'README.md');
+const readme = readFileSync(readmePath, 'utf8');
+const startAt = readme.indexOf(START);
+const endAt = readme.indexOf(END);
+if (startAt < 0 || endAt < startAt) throw new Error('README.md is missing the folded-years markers');
+writeFileSync(readmePath, `${readme.slice(0, startAt)}${START}\n\n${folded}\n${readme.slice(endAt)}`, 'utf8');

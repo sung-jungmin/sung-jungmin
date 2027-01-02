@@ -1,13 +1,13 @@
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TIMEZONE, todayInEst } from './stats.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const TARGET_LOGIN = process.env.TARGET_LOGIN || 'sung-jungmin';
-const TIMEZONE = 'America/New_York';
 
 if (!GITHUB_TOKEN) {
   console.error('Error: GITHUB_TOKEN environment variable is required');
@@ -41,6 +41,8 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
 }
 `;
 
+const CREATED_QUERY = `query($login: String!) { user(login: $login) { createdAt } }`;
+
 async function graphql(query, variables) {
   const response = await fetch('https://api.github.com/graphql', {
     method: 'POST',
@@ -61,13 +63,13 @@ async function graphql(query, variables) {
   return json.data;
 }
 
-function transformMonths(weeks) {
+function transformMonths(weeks, year) {
   const monthMap = new Map();
   for (let m = 1; m <= 12; m++) monthMap.set(m, []);
   for (const week of weeks) {
     for (const day of week.contributionDays) {
       const [y, mStr] = day.date.split('-');
-      if (y !== '2026') continue;
+      if (Number(y) !== year) continue;
       monthMap.get(parseInt(mStr, 10)).push({ date: day.date, count: day.contributionCount });
     }
   }
@@ -80,152 +82,53 @@ function transformMonths(weeks) {
   return months;
 }
 
-function flattenDays(months) {
-  return months.flatMap(m => m.days).sort((a, b) => a.date.localeCompare(b.date));
-}
-
-function todayInEst() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(new Date());
-}
-
-function calcStreaks(allDays) {
-  const today = todayInEst();
-  let current = 0, currentStart = null, currentEnd = null;
-  let foundFirstNonZero = false;
-  for (let i = allDays.length - 1; i >= 0; i--) {
-    const d = allDays[i];
-    if (d.date > today) continue;
-    if (d.count > 0) {
-      if (!foundFirstNonZero) currentEnd = d.date;
-      foundFirstNonZero = true;
-      current++;
-      currentStart = d.date;
-    } else {
-      if (foundFirstNonZero) break;
-      if (d.date !== today) break;
-    }
-  }
-
-  let longest = 0, longestStart = null, longestEnd = null;
-  let runLen = 0, runStart = null, runEnd = null;
-  for (const d of allDays) {
-    if (d.date > today) break;
-    if (d.count > 0) {
-      if (runLen === 0) runStart = d.date;
-      runEnd = d.date;
-      runLen++;
-      if (runLen > longest) {
-        longest = runLen;
-        longestStart = runStart;
-        longestEnd = runEnd;
-      }
-    } else {
-      runLen = 0;
-    }
-  }
-
-  return { current, currentStart, currentEnd, longest, longestStart, longestEnd };
-}
-
-function calcBests(allDays, months) {
-  let bestDay = null;
-  for (const d of allDays) {
-    if (d.count > 0 && (!bestDay || d.count > bestDay.count)) bestDay = d;
-  }
-  let bestMonth = null;
-  for (const m of months) {
-    if (!bestMonth || m.totalContributions > bestMonth.totalContributions) bestMonth = m;
-  }
-  let firstActivity = null;
-  for (const d of allDays) {
-    if (d.count > 0) { firstActivity = d; break; }
-  }
-  return {
-    bestDay: bestDay ? { date: bestDay.date, count: bestDay.count } : null,
-    bestMonth: bestMonth && bestMonth.totalContributions > 0
-      ? { month: bestMonth.month, name: bestMonth.name, count: bestMonth.totalContributions }
-      : null,
-    firstActivity: firstActivity ? { date: firstActivity.date, count: firstActivity.count } : null,
-  };
-}
-
-function calcYearProgress() {
-  const start = new Date('2026-01-01T00:00:00-05:00').getTime();
-  const end = new Date('2027-01-01T00:00:00-05:00').getTime();
-  const now = Math.min(Date.now(), end);
-  return Math.max(0, Math.min(100, ((now - start) / (end - start)) * 100));
-}
-
-function calcWeekdayDistribution(allDays) {
-  // 7 buckets: Mon=0 ... Sun=6 in EST. Uses the same daily counts as the
-  // calendar, so this covers EVERY contribution including private org commits.
-  const buckets = Array(7).fill(0);
-  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, weekday: 'short' });
-  const weekdayMap = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
-  for (const d of allDays) {
-    if (d.count === 0) continue;
-    // Parse date as EST noon to avoid DST boundary ambiguity.
-    const date = new Date(`${d.date}T12:00:00-05:00`);
-    const wkPart = fmt.formatToParts(date).find(p => p.type === 'weekday');
-    if (!wkPart) continue;
-    const dow = weekdayMap[wkPart.value];
-    if (dow !== undefined) buckets[dow] += d.count;
-  }
-  return buckets;
-}
-
-async function main() {
-  console.log(`Fetching 2026 data for ${TARGET_LOGIN}...`);
-
-  const from = '2026-01-01T05:00:00Z';
-  const yearEnd = new Date('2027-01-01T05:00:00Z');
+async function fetchYear(year, currentYear) {
+  // Both ends stay inside the year, so Jan 1 of the next year can't leak into the total.
+  const from = `${year}-01-01T00:00:00Z`;
+  const yearEnd = new Date(`${year}-12-31T23:59:59Z`);
   const now = new Date();
   const to = (now < yearEnd ? now : yearEnd).toISOString();
 
-  const data = await graphql(QUERY, { login: TARGET_LOGIN, from, to });
-  const user = data.user;
-  const cc = user.contributionsCollection;
+  const { user } = await graphql(QUERY, { login: TARGET_LOGIN, from, to });
+  const months = transformMonths(user.contributionsCollection.contributionCalendar.weeks, year);
 
-  const months = transformMonths(cc.contributionCalendar.weeks);
-  const allDays = flattenDays(months);
-  const streak = calcStreaks(allDays);
-  const weekdayDistribution = calcWeekdayDistribution(allDays);
-  const bests = calcBests(allDays, months);
-  const yearProgress = calcYearProgress();
-
-  const output = {
+  return {
     meta: {
-      generatedAt: new Date().toISOString(),
-      year: 2026,
+      generatedAt: now.toISOString(),
+      year,
       login: TARGET_LOGIN,
       timezone: TIMEZONE,
+      // A finished year is fetched one last time, then kept as a record.
+      final: year < currentYear,
     },
     profile: {
       name: user.name || user.login,
       login: user.login,
       avatarUrl: user.avatarUrl,
-      totalContributions: cc.contributionCalendar.totalContributions,
+      totalContributions: months.reduce((s, m) => s + m.totalContributions, 0),
     },
     months,
-    streak,
-    weekdayDistribution,
-    bests,
-    yearProgress,
   };
+}
 
+async function main() {
   const dataDir = join(ROOT, 'data');
   mkdirSync(dataDir, { recursive: true });
-  const outPath = join(dataDir, 'contributions-2026.json');
-  writeFileSync(outPath, JSON.stringify(output, null, 2), 'utf8');
 
-  const totalBucketed = weekdayDistribution.reduce((s, v) => s + v, 0);
-  console.log(
-    `Updated: ${output.profile.totalContributions} contributions · ` +
-    `weekday distribution=[${weekdayDistribution.join(',')}]=${totalBucketed} · ` +
-    `streak ${streak.current}/${streak.longest}`
-  );
+  const currentYear = Number(todayInEst().slice(0, 4));
+  // Start from the year the GitHub account was created.
+  const { user } = await graphql(CREATED_QUERY, { login: TARGET_LOGIN });
+  const startYear = Number(user.createdAt.slice(0, 4));
+  for (let year = startYear; year <= currentYear; year++) {
+    const path = join(dataDir, `contributions-${year}.json`);
+    if (existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).meta.final) {
+      console.log(`${year}: final, skipped`);
+      continue;
+    }
+    const output = await fetchYear(year, currentYear);
+    writeFileSync(path, JSON.stringify(output, null, 2), 'utf8');
+    console.log(`${year}: ${output.profile.totalContributions} contributions`);
+  }
 }
 
 main().catch((err) => {

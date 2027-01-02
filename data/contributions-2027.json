@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "generatedAt": "2027-01-02T12:46:27.313Z",
+    "year": 2027,
+    "login": "sung-jungmin",
+    "timezone": "America/New_York"
+  },
+  "profile": {
+    "name": "Jungmin Sung",
+    "login": "sung-jungmin",
+    "avatarUrl": "https://avatars.githubusercontent.com/u/105564849?u=4cfc86c6de925a47a1919bddc1208e7ace4a5f96&v=4",
+    "totalContributions": 20
+  },
+  "months": [
+    {
+      "month": 1,
+      "name": "Jan",
+      "totalContributions": 20,
+      "days": [
+        {
+          "date": "2027-01-01",
+          "count": 20
+        }
+      ]
+    },
+    {
+      "month": 2,
+      "name": "Feb",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 3,
+      "name": "Mar",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 4,
+      "name": "Apr",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 5,
+      "name": "May",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 6,
+      "name": "Jun",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 7,
+      "name": "Jul",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 8,
+      "name": "Aug",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 9,
+      "name": "Sep",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 10,
+      "name": "Oct",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 11,
+      "name": "Nov",
+      "totalContributions": 0,
+      "days": []
+    },
+    {
+      "month": 12,
+      "name": "Dec",
+      "totalContributions": 0,
+      "days": []
+    }
+  ]
+}

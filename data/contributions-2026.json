@@ -9,7 +9,7 @@
     "name": "Jungmin Sung",
     "login": "sung-jungmin",
     "avatarUrl": "https://avatars.githubusercontent.com/u/105564849?u=4cfc86c6de925a47a1919bddc1208e7ace4a5f96&v=4",
-    "totalContributions": 222
+    "totalContributions": 202
   },
   "months": [
     {
@@ -1556,38 +1556,5 @@
         }
       ]
     }
-  ],
-  "streak": {
-    "current": 0,
-    "currentStart": null,
-    "currentEnd": null,
-    "longest": 5,
-    "longestStart": "2026-05-08",
-    "longestEnd": "2026-05-12"
-  },
-  "weekdayDistribution": [
-    26,
-    18,
-    20,
-    38,
-    2,
-    42,
-    56
-  ],
-  "bests": {
-    "bestDay": {
-      "date": "2026-05-10",
-      "count": 44
-    },
-    "bestMonth": {
-      "month": 5,
-      "name": "May",
-      "count": 93
-    },
-    "firstActivity": {
-      "date": "2026-01-07",
-      "count": 12
-    }
-  },
-  "yearProgress": 100
+  ]
 }
