@@ -36,7 +36,7 @@
 
 ## 🏆 personal bests
 
-<sub>flex zone · the highlights reel since 2025 · streak shows max record + current active</sub>
+<sub>flex zone · the all-time highlights reel · streak shows max record + current active</sub>
 
 <p align="center">
   <img alt="personal best stats: best day, best month, streak (record + current), first activity" src="./assets/bests.svg" width="100%" />
@@ -70,10 +70,10 @@
 
 ## 📊 my commit eras · week by week
 
-<sub>newest month on top, all the way down to jan 2025 · one box = one week · month total on the right</sub>
+<sub>newest month on top, oldest at the bottom · one box = one week · month total on the right</sub>
 
 <p align="center">
-  <img alt="contributions per week, newest month first, back to January 2025" src="./assets/weeks.svg" width="480" />
+  <img alt="contributions per week, newest month first" src="./assets/weeks.svg" width="480" />
 </p>
 
 <br />

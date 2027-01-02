@@ -11,6 +11,8 @@ const years = readdirSync(join(ROOT, 'data'))
   .filter((f) => /^contributions-\d{4}\.json$/.test(f))
   .sort()
   .map((f) => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8')));
+// Leave out the oldest years if they have no activity at all.
+while (years.length > 1 && years[0].profile.totalContributions === 0) years.shift();
 const current = years.at(-1);
 const YEAR = current.meta.year;
 const FIRST_YEAR = years[0].meta.year;
