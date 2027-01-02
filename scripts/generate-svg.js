@@ -23,8 +23,25 @@ const streak = calcStreaks(allDays);
 const ASSETS = join(ROOT, 'assets');
 mkdirSync(ASSETS, { recursive: true });
 
-// ─── Typography ───
-const FONT_SANS = "'Styrene B', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+// ─── Lettering ───
+// Text is drawn as outlines from glyphs.json, so it looks the same on every device.
+// Glyph units: capital letters are 1000 tall. `size` is the matching font size in px.
+const FONT = JSON.parse(readFileSync(join(__dirname, 'glyphs.json'), 'utf8'));
+const CAP = 0.727;
+
+function text(x, y, value, size, cls, { anchor = 'start', weight = 'bold', spacing = 0 } = {}) {
+  const { glyphs, kern, space } = FONT[weight];
+  const k = (size * CAP) / 1000, gap = spacing / k;
+  let at = 0, out = '';
+  [...String(value)].forEach((ch, i, all) => {
+    if (i) at += gap + (kern[all[i - 1] + ch] ?? 0);
+    if (ch === ' ') { at += space; return; }
+    out += `<path transform="translate(${Math.round(at)})" d="${glyphs[ch][1]}"/>`;
+    at += glyphs[ch][0];
+  });
+  const width = at * k, left = x - (anchor === 'end' ? width : anchor === 'middle' ? width / 2 : 0);
+  return { width, svg: `<g class="${cls}" transform="translate(${left.toFixed(2)} ${y}) scale(${k.toFixed(5)})">${out}</g>` };
+}
 
 function escapeXml(s) {
   return String(s).replace(/[<>&"']/g, (ch) =>
@@ -96,22 +113,22 @@ function generateStatus() {
   ];
 
   const p = [];
-  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
+  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">`);
   p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<defs><linearGradient id="cone" x2="0" y1="1" y2="0"><stop stop-color="#a9f0ff" stop-opacity=".32"/><stop offset="1" stop-color="#a9f0ff" stop-opacity="0"/></linearGradient></defs>
 <style>
-.title{fill:#e9fcff;font-size:26px;font-weight:700;letter-spacing:1.5px}
-.name{fill:#e9fcff;font-size:17px;font-weight:700;letter-spacing:.8px}
-.now{fill:#a9f0ff;font-size:17px;font-weight:700}.best{fill:#8fb4be;font-size:15px;font-weight:500}
+.title{fill:#e9fcff}
+.name{fill:#e9fcff}
+.now{fill:#a9f0ff}.best{fill:#8fb4be}
 .on{fill:#03130d}
-.total{fill:#e9fcff;font-size:38px;font-weight:700;letter-spacing:-1px}
+.total{fill:#e9fcff}
 .wire{fill:none;stroke:#a9f0ff;stroke-opacity:.5}.wire-on{fill:none;stroke:${HOLO[3]};stroke-width:1.6}
 .spin{animation:spin 60s linear infinite;transform-origin:${CX}px ${CY}px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 </style>`);
 
-  p.push(`<text x="${PAD}" y="48" class="title">CONTRIBUTIONS</text>`);
+  p.push(text(PAD, 48, 'CONTRIBUTIONS', 26, 'title', { spacing: 1.5 }).svg);
 
   // ring: one spoke per week, clockwise, this week at the top
   p.push(`<path d="M${CX - 18} 372L${CX - 108} ${CY + 40}H${CX + 108}L${CX + 18} 372Z" fill="url(#cone)"/><ellipse cx="${CX}" cy="372" rx="62" ry="8" fill="none" stroke="#a9f0ff" stroke-opacity=".6"/><ellipse cx="${CX}" cy="372" rx="22" ry="3.5" fill="#a9f0ff" filter="url(#soft)"/>`);
@@ -122,15 +139,17 @@ function generateStatus() {
     if (lv > 2) p.push(`<rect ${at} fill="${HOLO[lv - 1]}" opacity=".7" filter="url(#soft)"/>`);
     p.push(lv ? `<rect ${at} fill="${HOLO[lv - 1]}" fill-opacity="${Math.max(0.7, HOLO_FILL[lv - 1])}"/>` : `<rect ${at} fill="#2f9fd0" fill-opacity=".4"/>`);
   });
-  p.push(`<text x="${CX}" y="${CY + 14}" class="total" text-anchor="middle">${grandTotal.toLocaleString()}</text>`);
+  p.push(text(CX, CY + 14, grandTotal.toLocaleString(), 38, 'total', { anchor: 'middle' }).svg);
 
   rows.forEach(([name, now, best], i) => {
     const on = i === rows.length - 1, y = 72 + i * 62, mid = y + 23, angle = (-46 + i * 23) * Math.PI / 180;
     const x0 = CX + 119 * Math.cos(angle), y0 = CY + 119 * Math.sin(angle);
     p.push(`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${LIST_X - 32} ${mid}H${LIST_X - 12}" class="${on ? 'wire-on' : 'wire'}"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3" fill="${on ? HOLO[3] : '#a9f0ff'}"/>`);
     if (on) p.push(`<rect x="${LIST_X - 12}" y="${y - 6}" width="${LIST_W + 12}" height="58" fill="${HOLO[3]}" opacity=".5" filter="url(#glow)"/><rect x="${LIST_X - 12}" y="${y - 6}" width="${LIST_W + 12}" height="58" fill="${HOLO[3]}"/>`);
-    p.push(`<text x="${LIST_X}" y="${y + 18}" class="name${on ? ' on' : ''}">${name.toUpperCase()}</text>`);
-    p.push(`<text x="${WIDTH - PAD - (on ? 10 : 0)}" y="${y + 18}" class="now${on ? ' on' : ''}" text-anchor="end">${now.toLocaleString()}<tspan class="best${on ? ' on' : ''}"> / ${best.toLocaleString()}</tspan></text>`);
+    p.push(text(LIST_X, y + 18, name.toUpperCase(), 17, on ? 'on' : 'name', { spacing: 0.8 }).svg);
+    const right = WIDTH - PAD - (on ? 10 : 0);
+    const bestText = text(right, y + 18, `/ ${best.toLocaleString()}`, 15, on ? 'on' : 'best', { anchor: 'end', weight: 'medium' });
+    p.push(bestText.svg, text(right - bestText.width - 6, y + 18, now.toLocaleString(), 17, on ? 'on' : 'now', { anchor: 'end' }).svg);
     const w = LIST_W - (on ? 10 : 0), fill = best > 0 ? Math.min(1, now / best) * w : 0;
     p.push(`<rect x="${LIST_X}" y="${y + 30}" width="${w}" height="6" fill="${on ? '#03130d' : '#a9f0ff'}" fill-opacity=".25"/><rect x="${LIST_X}" y="${y + 30}" width="${fill.toFixed(1)}" height="6" fill="${on ? '#03130d' : '#a9f0ff'}"/>`);
   });
@@ -152,14 +171,14 @@ function generateWeeks(list) {
   const boxX = (w) => PAD + LABEL_W + w * (BOX_W + GAP);
 
   const p = [];
-  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
+  p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">`);
   p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<style>
-.year{fill:#e9fcff;font-size:19px;font-weight:700}
-.month{fill:#a9cdd6;font-size:14px;font-weight:600}
-.month-cur{fill:${HOLO[3]};font-size:14px;font-weight:700}
-.total{fill:#a9f0ff;font-size:14px;font-weight:700}
-.n{font-size:13px;font-weight:700}.n1,.n2{fill:#ffffff}.n3,.n4{fill:#03130d}
+.year{fill:#e9fcff}
+.month{fill:#a9cdd6}
+.month-cur{fill:${HOLO[3]}}
+.total{fill:#a9f0ff}
+.n1,.n2{fill:#ffffff}.n3,.n4{fill:#03130d}
 .wire{stroke:#a9f0ff;stroke-opacity:.45;fill:none}.dot{fill:#a9f0ff}
 .edge{fill:none;stroke:#a9f0ff}
 </style>`);
@@ -168,13 +187,15 @@ function generateWeeks(list) {
   for (const row of rows) {
     const textY = y + 17;
     if (!row.month) {
-      p.push(`<text x="${PAD}" y="${textY + 1}" class="year">${row.year}</text>`);
-      p.push(`<text x="${WIDTH - PAD}" y="${textY + 1}" class="year" text-anchor="end">${row.total.toLocaleString()}</text>`);
+      p.push(text(PAD, textY + 1, row.year, 19, 'year').svg);
+      p.push(text(WIDTH - PAD, textY + 1, row.total.toLocaleString(), 19, 'year', { anchor: 'end' }).svg);
       y += ROW_H;
       continue;
     }
     const cur = isCurrentMonth(row.year, row.month);
-    p.push(`<text x="${boxX(0) - 10}" y="${textY}" class="${cur ? 'month-cur' : 'month'}" text-anchor="end">${cur ? '▸ ' : ''}${escapeXml(row.name)}</text>`);
+    const month = text(boxX(0) - 10, textY, row.name.toUpperCase(), 14, cur ? 'month-cur' : 'month', { anchor: 'end', spacing: 0.6 });
+    p.push(month.svg);
+    if (cur) p.push(`<path d="M${(boxX(0) - 24 - month.width).toFixed(1)} ${y + 8}l8 4.5l-8 4.5z" class="month-cur"/>`);
     const weeks = Math.ceil(new Date(Date.UTC(row.year, row.month, 0)).getUTCDate() / 7);
     for (let w = 0; w < weeks; w++) {
       const days = row.days.filter((d) => weekOf(d.date) === w);
@@ -194,10 +215,10 @@ function generateWeeks(list) {
       if (lv > 1) p.push(`<rect ${at} fill="${HOLO[lv - 1]}" opacity="${[0.35, 0.6, 0.9][lv - 2]}" filter="url(#glow)"/>`);
       p.push(`<rect ${at} fill="${HOLO[lv - 1]}" fill-opacity="${HOLO_FILL[lv - 1]}" stroke="${lv > 2 ? '#e9fffa' : HOLO[3]}" stroke-opacity="${[0.55, 0.8, 0.9, 1][lv - 1]}">${label}</rect>`);
       p.push(`<rect x="${boxX(w)}" y="${y}" width="${BOX_W}" height="${BOX_H}" fill="url(#scan)"/>`);
-      if (count > 0) p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${textY}" class="n n${lv}" text-anchor="middle">${count}</text>`);
+      if (count > 0) p.push(text(boxX(w) + BOX_W / 2, textY, count, 13, `n${lv}`, { anchor: 'middle' }).svg);
     }
     if (row.totalContributions > 0) {
-      p.push(`<text x="${WIDTH - PAD}" y="${textY}" class="total" text-anchor="end">${row.totalContributions}</text>`);
+      p.push(text(WIDTH - PAD, textY, row.totalContributions, 14, 'total', { anchor: 'end' }).svg);
       const x0 = boxX(weeks - 1) + BOX_W, x1 = WIDTH - PAD - 30;
       p.push(`<path d="M${x0} ${y + 12.5}H${x1}" class="wire"/><circle cx="${x1}" cy="${y + 12.5}" r="2" class="dot"/>`);
     }
