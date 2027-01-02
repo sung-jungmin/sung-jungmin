@@ -27,7 +27,7 @@
 .wire{stroke:#a9f0ff;stroke-opacity:.45;fill:none}.dot{fill:#a9f0ff}
 .edge{fill:none;stroke:#a9f0ff}
 </style>
-<text x="24" y="46" class="title">week by week · newest first</text>
+<text x="24" y="46" class="title">week by week</text>
 <text x="24" y="70" class="subtitle">272 W's since 2022</text>
 <text x="109" y="98" class="muted" text-anchor="middle">wk 1</text>
 <text x="172" y="98" class="muted" text-anchor="middle">wk 2</text>
@@ -176,5 +176,5 @@
 <rect x="114.5" y="555.5" width="15" height="15" fill="#13cb9b" fill-opacity="0.85" stroke="#13cb9b" stroke-opacity="1"/>
 <rect x="134.5" y="555.5" width="15" height="15" fill="#16f0b4" fill-opacity="1" stroke="#16f0b4" stroke-opacity="1"/>
 <text x="158" y="567" class="muted">more</text>
-<text x="456" y="567" class="muted" text-anchor="end">↻ refreshed Jan 2, 2027 (EST)</text>
+<text x="456" y="567" class="muted" text-anchor="end">↻ refreshed Jan 2, 2027</text>
 </svg>

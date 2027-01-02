@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TIMEZONE, todayInEst } from './stats.js';
+import { todayInEst } from './stats.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -23,9 +23,6 @@ const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'
 const QUERY = `
 query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
-    name
-    login
-    avatarUrl
     contributionsCollection(from: $from, to: $to) {
       contributionCalendar {
         totalContributions
@@ -96,15 +93,10 @@ async function fetchYear(year, currentYear) {
     meta: {
       generatedAt: now.toISOString(),
       year,
-      login: TARGET_LOGIN,
-      timezone: TIMEZONE,
       // A finished year is fetched one last time, then kept as a record.
       final: year < currentYear,
     },
     profile: {
-      name: user.name || user.login,
-      login: user.login,
-      avatarUrl: user.avatarUrl,
       totalContributions: months.reduce((s, m) => s + m.totalContributions, 0),
     },
     months,
