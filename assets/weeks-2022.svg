@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="414" viewBox="0 0 480 414" font-family="'Styrene B', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<style>
+.title{fill:#181818;font-size:26px;font-family:'Tiempos Headline', 'Source Serif Pro', Georgia, 'Times New Roman', serif;letter-spacing:-0.4px}
+.subtitle{fill:#CC785C;font-size:14px;font-weight:600}
+.muted{fill:#77736A;font-size:12px}
+.year{fill:#181818;font-size:19px;font-family:'Tiempos Headline', 'Source Serif Pro', Georgia, 'Times New Roman', serif}
+.month{fill:#5A574E;font-size:14px;font-weight:600}
+.month-cur{fill:#CC785C;font-size:14px;font-weight:700}
+.total{fill:#181818;font-size:14px;font-weight:700;font-family:'Tiempos Headline', 'Source Serif Pro', Georgia, 'Times New Roman', serif}
+.n{font-size:13px;font-weight:600}
+.n1,.n2{fill:#181818}.n3,.n4{fill:#FFFFFF}
+.future{fill:none;stroke:#E0DCC9}
+.c0{fill:#EEE9DC}.c1{fill:#F0D5B4}.c2{fill:#E5B388}.c3{fill:#B8623F}.c4{fill:#8F4A32}
+@media (prefers-color-scheme: dark){
+.title,.year,.total{fill:#F0EEE6}.subtitle,.month-cur{fill:#E5947A}.muted,.month{fill:#A19E92}
+.n1,.n2{fill:#F0EEE6}.n3,.n4{fill:#181818}.future{stroke:#3D3A33}
+.c0{fill:#26241F}.c1{fill:#3D2E22}.c2{fill:#7A4A33}.c3{fill:#CC785C}.c4{fill:#F0B39C}}
+</style>
+<text x="109" y="38" class="muted" text-anchor="middle">wk 1</text>
+<text x="172" y="38" class="muted" text-anchor="middle">wk 2</text>
+<text x="235" y="38" class="muted" text-anchor="middle">wk 3</text>
+<text x="298" y="38" class="muted" text-anchor="middle">wk 4</text>
+<text x="361" y="38" class="muted" text-anchor="middle">wk 5</text>
+<text x="70" y="65" class="month" text-anchor="end">Dec</text>
+<rect x="80" y="48" width="58" height="24" rx="5" class="c0"><title>Dec 2022, week 1: 0</title></rect>
+<rect x="143" y="48" width="58" height="24" rx="5" class="c0"><title>Dec 2022, week 2: 0</title></rect>
+<rect x="206" y="48" width="58" height="24" rx="5" class="c0"><title>Dec 2022, week 3: 0</title></rect>
+<rect x="269" y="48" width="58" height="24" rx="5" class="c4"><title>Dec 2022, week 4: 42</title></rect>
+<text x="298" y="65" class="n n4" text-anchor="middle">42</text>
+<rect x="332" y="48" width="58" height="24" rx="5" class="c0"><title>Dec 2022, week 5: 0</title></rect>
+<text x="456" y="65" class="total" text-anchor="end">42</text>
+<text x="70" y="94" class="month" text-anchor="end">Nov</text>
+<rect x="80" y="77" width="58" height="24" rx="5" class="c0"><title>Nov 2022, week 1: 0</title></rect>
+<rect x="143" y="77" width="58" height="24" rx="5" class="c0"><title>Nov 2022, week 2: 0</title></rect>
+<rect x="206" y="77" width="58" height="24" rx="5" class="c0"><title>Nov 2022, week 3: 0</title></rect>
+<rect x="269" y="77" width="58" height="24" rx="5" class="c0"><title>Nov 2022, week 4: 0</title></rect>
+<rect x="332" y="77" width="58" height="24" rx="5" class="c0"><title>Nov 2022, week 5: 0</title></rect>
+<text x="70" y="123" class="month" text-anchor="end">Oct</text>
+<rect x="80" y="106" width="58" height="24" rx="5" class="c0"><title>Oct 2022, week 1: 0</title></rect>
+<rect x="143" y="106" width="58" height="24" rx="5" class="c1"><title>Oct 2022, week 2: 3</title></rect>
+<text x="172" y="123" class="n n1" text-anchor="middle">3</text>
+<rect x="206" y="106" width="58" height="24" rx="5" class="c0"><title>Oct 2022, week 3: 0</title></rect>
+<rect x="269" y="106" width="58" height="24" rx="5" class="c0"><title>Oct 2022, week 4: 0</title></rect>
+<rect x="332" y="106" width="58" height="24" rx="5" class="c0"><title>Oct 2022, week 5: 0</title></rect>
+<text x="456" y="123" class="total" text-anchor="end">3</text>
+<text x="70" y="152" class="month" text-anchor="end">Sep</text>
+<rect x="80" y="135" width="58" height="24" rx="5" class="c0"><title>Sep 2022, week 1: 0</title></rect>
+<rect x="143" y="135" width="58" height="24" rx="5" class="c0"><title>Sep 2022, week 2: 0</title></rect>
+<rect x="206" y="135" width="58" height="24" rx="5" class="c0"><title>Sep 2022, week 3: 0</title></rect>
+<rect x="269" y="135" width="58" height="24" rx="5" class="c0"><title>Sep 2022, week 4: 0</title></rect>
+<rect x="332" y="135" width="58" height="24" rx="5" class="c0"><title>Sep 2022, week 5: 0</title></rect>
+<text x="70" y="181" class="month" text-anchor="end">Aug</text>
+<rect x="80" y="164" width="58" height="24" rx="5" class="c0"><title>Aug 2022, week 1: 0</title></rect>
+<rect x="143" y="164" width="58" height="24" rx="5" class="c0"><title>Aug 2022, week 2: 0</title></rect>
+<rect x="206" y="164" width="58" height="24" rx="5" class="c0"><title>Aug 2022, week 3: 0</title></rect>
+<rect x="269" y="164" width="58" height="24" rx="5" class="c0"><title>Aug 2022, week 4: 0</title></rect>
+<rect x="332" y="164" width="58" height="24" rx="5" class="c0"><title>Aug 2022, week 5: 0</title></rect>
+<text x="70" y="210" class="month" text-anchor="end">Jul</text>
+<rect x="80" y="193" width="58" height="24" rx="5" class="c0"><title>Jul 2022, week 1: 0</title></rect>
+<rect x="143" y="193" width="58" height="24" rx="5" class="c0"><title>Jul 2022, week 2: 0</title></rect>
+<rect x="206" y="193" width="58" height="24" rx="5" class="c0"><title>Jul 2022, week 3: 0</title></rect>
+<rect x="269" y="193" width="58" height="24" rx="5" class="c0"><title>Jul 2022, week 4: 0</title></rect>
+<rect x="332" y="193" width="58" height="24" rx="5" class="c0"><title>Jul 2022, week 5: 0</title></rect>
+<text x="70" y="239" class="month" text-anchor="end">Jun</text>
+<rect x="80" y="222" width="58" height="24" rx="5" class="c0"><title>Jun 2022, week 1: 0</title></rect>
+<rect x="143" y="222" width="58" height="24" rx="5" class="c0"><title>Jun 2022, week 2: 0</title></rect>
+<rect x="206" y="222" width="58" height="24" rx="5" class="c0"><title>Jun 2022, week 3: 0</title></rect>
+<rect x="269" y="222" width="58" height="24" rx="5" class="c0"><title>Jun 2022, week 4: 0</title></rect>
+<rect x="332" y="222" width="58" height="24" rx="5" class="c0"><title>Jun 2022, week 5: 0</title></rect>
+<text x="70" y="268" class="month" text-anchor="end">May</text>
+<rect x="80" y="251" width="58" height="24" rx="5" class="c0"><title>May 2022, week 1: 0</title></rect>
+<rect x="143" y="251" width="58" height="24" rx="5" class="c1"><title>May 2022, week 2: 1</title></rect>
+<text x="172" y="268" class="n n1" text-anchor="middle">1</text>
+<rect x="206" y="251" width="58" height="24" rx="5" class="c0"><title>May 2022, week 3: 0</title></rect>
+<rect x="269" y="251" width="58" height="24" rx="5" class="c0"><title>May 2022, week 4: 0</title></rect>
+<rect x="332" y="251" width="58" height="24" rx="5" class="c0"><title>May 2022, week 5: 0</title></rect>
+<text x="456" y="268" class="total" text-anchor="end">1</text>
+<text x="70" y="297" class="month" text-anchor="end">Apr</text>
+<rect x="80" y="280" width="58" height="24" rx="5" class="c0"><title>Apr 2022, week 1: 0</title></rect>
+<rect x="143" y="280" width="58" height="24" rx="5" class="c0"><title>Apr 2022, week 2: 0</title></rect>
+<rect x="206" y="280" width="58" height="24" rx="5" class="c0"><title>Apr 2022, week 3: 0</title></rect>
+<rect x="269" y="280" width="58" height="24" rx="5" class="c0"><title>Apr 2022, week 4: 0</title></rect>
+<rect x="332" y="280" width="58" height="24" rx="5" class="c0"><title>Apr 2022, week 5: 0</title></rect>
+<text x="70" y="326" class="month" text-anchor="end">Mar</text>
+<rect x="80" y="309" width="58" height="24" rx="5" class="c0"><title>Mar 2022, week 1: 0</title></rect>
+<rect x="143" y="309" width="58" height="24" rx="5" class="c0"><title>Mar 2022, week 2: 0</title></rect>
+<rect x="206" y="309" width="58" height="24" rx="5" class="c0"><title>Mar 2022, week 3: 0</title></rect>
+<rect x="269" y="309" width="58" height="24" rx="5" class="c0"><title>Mar 2022, week 4: 0</title></rect>
+<rect x="332" y="309" width="58" height="24" rx="5" class="c0"><title>Mar 2022, week 5: 0</title></rect>
+<text x="70" y="355" class="month" text-anchor="end">Feb</text>
+<rect x="80" y="338" width="58" height="24" rx="5" class="c0"><title>Feb 2022, week 1: 0</title></rect>
+<rect x="143" y="338" width="58" height="24" rx="5" class="c0"><title>Feb 2022, week 2: 0</title></rect>
+<rect x="206" y="338" width="58" height="24" rx="5" class="c0"><title>Feb 2022, week 3: 0</title></rect>
+<rect x="269" y="338" width="58" height="24" rx="5" class="c0"><title>Feb 2022, week 4: 0</title></rect>
+<text x="70" y="384" class="month" text-anchor="end">Jan</text>
+<rect x="80" y="367" width="58" height="24" rx="5" class="c0"><title>Jan 2022, week 1: 0</title></rect>
+<rect x="143" y="367" width="58" height="24" rx="5" class="c0"><title>Jan 2022, week 2: 0</title></rect>
+<rect x="206" y="367" width="58" height="24" rx="5" class="c0"><title>Jan 2022, week 3: 0</title></rect>
+<rect x="269" y="367" width="58" height="24" rx="5" class="c0"><title>Jan 2022, week 4: 0</title></rect>
+<rect x="332" y="367" width="58" height="24" rx="5" class="c0"><title>Jan 2022, week 5: 0</title></rect>
+</svg>

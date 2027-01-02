@@ -1,9 +1,10 @@
 {
   "meta": {
-    "generatedAt": "2027-01-02T12:46:27.313Z",
+    "generatedAt": "2027-01-02T17:00:12.809Z",
     "year": 2026,
     "login": "sung-jungmin",
-    "timezone": "America/New_York"
+    "timezone": "America/New_York",
+    "final": true
   },
   "profile": {
     "name": "Jungmin Sung",

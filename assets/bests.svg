@@ -37,11 +37,11 @@
 <text x="515" y="66" class="card-label">streak</text>
 <line x1="479" y1="78" x2="639.5" y2="78" class="divider-thin"/>
 <text x="479" y="132" class="card-value-coral">5</text>
-<text x="479" y="156" class="card-unit">days max · 🔥 1 active rn</text>
+<text x="479" y="156" class="card-unit">days max · 🔥 2 active rn</text>
 <rect x="677.5" y="22" width="200.5" height="156" rx="14" class="card"/>
 <text x="697.5" y="66" class="card-icon">🚀</text>
 <text x="733.5" y="66" class="card-label">first activity</text>
 <line x1="697.5" y1="78" x2="858" y2="78" class="divider-thin"/>
-<text x="697.5" y="132" class="card-value">Jan 7</text>
-<text x="697.5" y="156" class="card-unit">kicked off 2026</text>
+<text x="697.5" y="132" class="card-value">May 14</text>
+<text x="697.5" y="156" class="card-unit">kicked off 2022</text>
 </svg>
