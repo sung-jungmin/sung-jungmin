@@ -59,13 +59,6 @@ const monthRows = (y) => y.months
   .map((m) => ({ ...m, year: y.meta.year }))
   .reverse();
 
-const WEEK_THEME = {
-  bg: '#061a22', line: '#a9f0ff', accent: '#a9f0ff', current: '#16f0b4',
-  ink: '#eef3f4', mute: '#a7b6bb',
-  levels: ['#0b2f3a', '#17566a', '#2f8ea8', '#62c6df', '#a9f0ff'],
-  numbers: ['#eef3f4', '#03130d', '#03130d', '#03130d'], // on levels 1-4
-};
-
 // ─────────────────────────── -1. TAGLINE HERO ───────────────────────────
 function generateTagline() {
   const WIDTH = 900, HEIGHT = 280;
@@ -173,7 +166,6 @@ function generateStatsHero() {
 // One row per month (newest first), one box per week: days 1-7, 8-14, 15-21, 22-28, 29+.
 // A folded year has its name and total in the README, so its chart is rows only.
 function generateWeeks(list, folded = false) {
-  const T = WEEK_THEME;
   const rows = [...list].reverse().flatMap((y) => [
     ...(folded ? [] : [{ year: y.meta.year, total: y.profile.totalContributions }]),
     ...monthRows(y),
@@ -187,19 +179,22 @@ function generateWeeks(list, folded = false) {
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
   p.push(`<style>
-.title{fill:${T.ink};font-size:26px;font-weight:700;letter-spacing:-0.4px}
-.subtitle{fill:${T.accent};font-size:14px;font-weight:600}
-.muted{fill:${T.mute};font-size:12px}
-.year{fill:${T.ink};font-size:19px;font-weight:700}
-.month{fill:${T.mute};font-size:14px;font-weight:600}
-.month-cur{fill:${T.current};font-size:14px;font-weight:700}
-.total{fill:${T.ink};font-size:14px;font-weight:700}
-.n{font-size:13px;font-weight:700}
-${T.numbers.map((c, i) => `.n${i + 1}{fill:${c}}`).join('')}
-.future{fill:none;stroke:${T.line};stroke-opacity:.35}
-${T.levels.map((c, i) => `.c${i}{fill:${c}}`).join('')}
+.title{fill:#181818;font-size:26px;font-family:${FONT_SERIF};letter-spacing:-0.4px}
+.subtitle{fill:#CC785C;font-size:14px;font-weight:600}
+.muted{fill:#77736A;font-size:12px}
+.year{fill:#181818;font-size:19px;font-family:${FONT_SERIF}}
+.month{fill:#5A574E;font-size:14px;font-weight:600}
+.month-cur{fill:#CC785C;font-size:14px;font-weight:700}
+.total{fill:#181818;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
+.n{font-size:13px;font-weight:600}
+.n1,.n2{fill:#181818}.n3,.n4{fill:#FFFFFF}
+.future{fill:none;stroke:#E0DCC9}
+.c0{fill:#EEE9DC}.c1{fill:#F0D5B4}.c2{fill:#E5B388}.c3{fill:#B8623F}.c4{fill:#8F4A32}
+@media (prefers-color-scheme: dark){
+.title,.year,.total{fill:#F0EEE6}.subtitle,.month-cur{fill:#E5947A}.muted,.month{fill:#A19E92}
+.n1,.n2{fill:#F0EEE6}.n3,.n4{fill:#181818}.future{stroke:#3D3A33}
+.c0{fill:#26241F}.c1{fill:#3D2E22}.c2{fill:#7A4A33}.c3{fill:#CC785C}.c4{fill:#F0B39C}}
 </style>`);
-  p.push(`<rect width="${WIDTH}" height="${HEIGHT}" fill="${T.bg}"/><rect width="${WIDTH}" height="3" fill="${T.line}"/>`);
   if (!folded) {
     p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">week by week · newest first</text>`);
     p.push(`<text x="${PAD}" y="${PAD + 46}" class="subtitle">${grandTotal.toLocaleString()} W's since ${FIRST_YEAR}</text>`);
@@ -223,12 +218,12 @@ ${T.levels.map((c, i) => `.c${i}{fill:${c}}`).join('')}
     for (let w = 0; w < weeks; w++) {
       const days = row.days.filter((d) => Math.floor((Number(d.date.slice(8)) - 1) / 7) === w);
       if (days.length === 0) { // not here yet
-        p.push(`<rect x="${boxX(w) + 0.5}" y="${y + 0.5}" width="${BOX_W - 1}" height="${BOX_H - 1}" rx="2" class="future"/>`);
+        p.push(`<rect x="${boxX(w) + 0.5}" y="${y + 0.5}" width="${BOX_W - 1}" height="${BOX_H - 1}" rx="5" class="future"/>`);
         continue;
       }
       const count = days.reduce((s, d) => s + d.count, 0);
       const lv = getLevel(count);
-      p.push(`<rect x="${boxX(w)}" y="${y}" width="${BOX_W}" height="${BOX_H}" rx="2" class="c${lv}"><title>${escapeXml(row.name)} ${row.year}, week ${w + 1}: ${count}</title></rect>`);
+      p.push(`<rect x="${boxX(w)}" y="${y}" width="${BOX_W}" height="${BOX_H}" rx="5" class="c${lv}"><title>${escapeXml(row.name)} ${row.year}, week ${w + 1}: ${count}</title></rect>`);
       if (count > 0) p.push(`<text x="${boxX(w) + BOX_W / 2}" y="${textY}" class="n n${lv}" text-anchor="middle">${count}</text>`);
     }
     if (row.totalContributions > 0) {
