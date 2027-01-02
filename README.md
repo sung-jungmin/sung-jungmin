@@ -68,18 +68,12 @@
 
 <br />
 
-## 📊 my commit eras · two angles
+## 📊 my commit eras · week by week
 
-<sub>newest month on top, all the way down to jan 2025 · day by day first, monthly bars right below</sub>
-
-<p align="center">
-  <img alt="day by day calendar, newest month first, back to January 2025" src="./assets/calendar.svg" width="100%" />
-</p>
-
-<br />
+<sub>newest month on top, all the way down to jan 2025 · one box = one week · month total on the right</sub>
 
 <p align="center">
-  <img alt="monthly grind chart, newest month first, back to January 2025" src="./assets/monthly.svg" width="100%" />
+  <img alt="contributions per week, newest month first, back to January 2025" src="./assets/weeks.svg" width="480" />
 </p>
 
 <br />
