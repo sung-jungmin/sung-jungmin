@@ -77,9 +77,9 @@ const holoFrame = (WIDTH, HEIGHT) => `<defs>
 <rect width="${WIDTH}" height="2" fill="#a9f0ff" filter="url(#soft)"/>`;
 
 // ─────────────────────────── 0. STATUS PANEL ───────────────────────────
-// A ring of the last 52 weeks, wired to a list of "now / personal best".
+// The all-time total inside a ring of the last 52 weeks, wired to a list of "now / personal best".
 function generateStatus() {
-  const WIDTH = 600, HEIGHT = 352, PAD = 24, CX = 146, CY = 160, LIST_X = 322, LIST_W = WIDTH - PAD - LIST_X;
+  const WIDTH = 600, HEIGHT = 400, PAD = 24, CX = 146, CY = 208, LIST_X = 322, LIST_W = WIDTH - PAD - LIST_X;
   const past = allDays.filter((d) => d.date <= TODAY);
   const ring = Array.from({ length: 52 }, (_, i) => sum(past.slice(Math.max(0, past.length - (52 - i) * 7), past.length - (51 - i) * 7)));
 
@@ -100,6 +100,7 @@ function generateStatus() {
   p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<defs><linearGradient id="cone" x2="0" y1="1" y2="0"><stop stop-color="#a9f0ff" stop-opacity=".32"/><stop offset="1" stop-color="#a9f0ff" stop-opacity="0"/></linearGradient></defs>
 <style>
+.title{fill:#e9fcff;font-size:26px;font-weight:700;letter-spacing:1.5px}
 .name{fill:#e9fcff;font-size:17px;font-weight:700;letter-spacing:.8px}
 .now{fill:#a9f0ff;font-size:17px;font-weight:700}.best{fill:#8fb4be;font-size:15px;font-weight:500}
 .on{fill:#03130d}
@@ -110,8 +111,10 @@ function generateStatus() {
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 </style>`);
 
+  p.push(`<text x="${PAD}" y="48" class="title">CONTRIBUTIONS</text>`);
+
   // ring: one spoke per week, clockwise, this week at the top
-  p.push(`<path d="M${CX - 18} 324L${CX - 108} ${CY + 40}H${CX + 108}L${CX + 18} 324Z" fill="url(#cone)"/><ellipse cx="${CX}" cy="324" rx="62" ry="8" fill="none" stroke="#a9f0ff" stroke-opacity=".6"/><ellipse cx="${CX}" cy="324" rx="22" ry="3.5" fill="#a9f0ff" filter="url(#soft)"/>`);
+  p.push(`<path d="M${CX - 18} 372L${CX - 108} ${CY + 40}H${CX + 108}L${CX + 18} 372Z" fill="url(#cone)"/><ellipse cx="${CX}" cy="372" rx="62" ry="8" fill="none" stroke="#a9f0ff" stroke-opacity=".6"/><ellipse cx="${CX}" cy="372" rx="22" ry="3.5" fill="#a9f0ff" filter="url(#soft)"/>`);
   p.push(`<circle cx="${CX}" cy="${CY}" r="119" fill="none" stroke="#a9f0ff" stroke-opacity=".5" stroke-dasharray="2 9" class="spin"/><circle cx="${CX}" cy="${CY}" r="58" fill="#05141a" fill-opacity=".7" stroke="#a9f0ff" stroke-opacity=".5"/>`);
   ring.forEach((n, i) => {
     const lv = getLevel(n), len = [8, 17, 27, 38, 48][lv];
@@ -119,10 +122,10 @@ function generateStatus() {
     if (lv > 2) p.push(`<rect ${at} fill="${HOLO[lv - 1]}" opacity=".7" filter="url(#soft)"/>`);
     p.push(lv ? `<rect ${at} fill="${HOLO[lv - 1]}" fill-opacity="${Math.max(0.7, HOLO_FILL[lv - 1])}"/>` : `<rect ${at} fill="#2f9fd0" fill-opacity=".4"/>`);
   });
-  p.push(`<text x="${CX}" y="${CY + 14}" class="total" text-anchor="middle">${sum(ring.map((count) => ({ count }))).toLocaleString()}</text>`);
+  p.push(`<text x="${CX}" y="${CY + 14}" class="total" text-anchor="middle">${grandTotal.toLocaleString()}</text>`);
 
   rows.forEach(([name, now, best], i) => {
-    const on = i === rows.length - 1, y = 24 + i * 62, mid = y + 23, angle = (-46 + i * 23) * Math.PI / 180;
+    const on = i === rows.length - 1, y = 72 + i * 62, mid = y + 23, angle = (-46 + i * 23) * Math.PI / 180;
     const x0 = CX + 119 * Math.cos(angle), y0 = CY + 119 * Math.sin(angle);
     p.push(`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${LIST_X - 32} ${mid}H${LIST_X - 12}" class="${on ? 'wire-on' : 'wire'}"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3" fill="${on ? HOLO[3] : '#a9f0ff'}"/>`);
     if (on) p.push(`<rect x="${LIST_X - 12}" y="${y - 6}" width="${LIST_W + 12}" height="58" fill="${HOLO[3]}" opacity=".5" filter="url(#glow)"/><rect x="${LIST_X - 12}" y="${y - 6}" width="${LIST_W + 12}" height="58" fill="${HOLO[3]}"/>`);
