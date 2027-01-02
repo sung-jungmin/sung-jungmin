@@ -16,13 +16,13 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - name: Generate snake SVGs (Anthropic palette)
+      - name: Generate snake SVGs (hologram palette)
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: sung-jungmin
           outputs: |
-            dist/github-snake.svg?color_snake=%23CC785C&color_dots=%23EEE9DC,%23F0D5B4,%23E5B388,%23CC785C,%23A85A3F
-            dist/github-snake-dark.svg?color_snake=%23E5947A&color_dots=%2326241F,%233D2E22,%237A4A33,%23CC785C,%23E5947A
+            dist/github-snake.svg?color_snake=%230F7F65&color_dots=%23E6EFF1,%23BDEBDD,%237FD9BE,%2314A583,%2312806A
+            dist/github-snake-dark.svg?color_snake=%23A9F0FF&color_dots=%230B2F3A,%230F4A42,%2312806A,%2313CB9B,%2316F0B4
 
       - name: Push snake assets to output branch
         uses: crazy-max/ghaction-github-pages@v4

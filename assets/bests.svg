@@ -1,44 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="200" viewBox="0 0 900 200" font-family="'Styrene B', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#08222c"/><stop offset=".5" stop-color="#05141a"/><stop offset="1" stop-color="#061c25"/></linearGradient>
+<linearGradient id="beam" x2="0" y2="1"><stop stop-color="#a9f0ff" stop-opacity="0"/><stop offset=".85" stop-color="#a9f0ff" stop-opacity=".10"/><stop offset="1" stop-color="#a9f0ff" stop-opacity=".28"/></linearGradient>
+<pattern id="grid" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0V29" fill="none" stroke="#a9f0ff" stroke-opacity=".075"/></pattern>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.4" fill="#02090c" fill-opacity=".30"/></pattern>
+<filter id="glow" x="-40%" y="-90%" width="180%" height="280%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
 <style>
-.card{fill:#FAF9F5;stroke:#E0DCC9;stroke-width:1}
-.card-featured{fill:#FAF9F5;stroke:#CC785C;stroke-width:1.8}
-.accent-bar{fill:#CC785C}
+.beam{animation:sweep 9s linear infinite}
+@keyframes sweep{from{transform:translateY(-120px)}to{transform:translateY(200px)}}
+@media (prefers-reduced-motion:reduce){.beam{display:none}}
+</style>
+<rect width="900" height="200" fill="url(#bg)"/><rect width="900" height="200" fill="url(#grid)"/>
+<rect class="beam" y="0" width="900" height="120" fill="url(#beam)"/>
+<rect width="900" height="2" fill="#a9f0ff" filter="url(#soft)"/>
+<style>
+.card{fill:#2f9fd0;fill-opacity:.13;stroke:#a9f0ff;stroke-opacity:.45}
+.card-featured{fill:#14a583;fill-opacity:.22;stroke:#16f0b4}
+.accent-bar{fill:#16f0b4;filter:url(#soft)}
 .card-icon{font-size:24px}
 .card-icon-pulse{font-size:24px;animation:flicker 1.8s ease-in-out infinite}
 @keyframes flicker{0%,100%{opacity:1}50%{opacity:.55}}
 @media (prefers-reduced-motion: reduce){.card-icon-pulse{animation:none}}
-.card-label{fill:#5A574E;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
-.card-value{fill:#181818;font-size:44px;font-weight:400;letter-spacing:-1.2px;font-family:'Tiempos Headline', 'Source Serif Pro', Georgia, 'Times New Roman', serif}
-.card-value-coral{fill:#CC785C;font-size:44px;font-weight:400;letter-spacing:-1.2px;font-family:'Tiempos Headline', 'Source Serif Pro', Georgia, 'Times New Roman', serif}
-.card-unit{fill:#5A574E;font-size:12px}
-.divider-thin{stroke:#E0DCC9;stroke-width:1}
-@media (prefers-color-scheme: dark){
-.card{fill:#26241F;stroke:#3D3A33}
-.card-featured{fill:#2A2722;stroke:#E5947A}
-.accent-bar{fill:#E5947A}
-.card-label{fill:#A19E92}.card-value{fill:#F0EEE6}.card-value-coral{fill:#E5947A}.card-unit{fill:#A19E92}
-.divider-thin{stroke:#3D3A33}}
+.card-label{fill:#a9cdd6;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
+.card-value{fill:#e9fcff;font-size:42px;font-weight:700;letter-spacing:-1.2px}
+.card-value-coral{fill:#16f0b4;font-size:42px;font-weight:700;letter-spacing:-1.2px;filter:url(#soft)}
+.card-unit{fill:#a9cdd6;font-size:12px}
+.divider-thin{stroke:#a9f0ff;stroke-opacity:.3}
 </style>
-<rect x="22" y="22" width="200.5" height="156" rx="14" class="card"/>
+<rect x="22" y="22" width="200.5" height="156" class="card"/>
 <text x="42" y="66" class="card-icon">🏆</text>
 <text x="78" y="66" class="card-label">best day</text>
 <line x1="42" y1="78" x2="202.5" y2="78" class="divider-thin"/>
 <text x="42" y="132" class="card-value">44</text>
 <text x="42" y="156" class="card-unit">W&apos;s on May 10, 2026</text>
-<rect x="240.5" y="22" width="200.5" height="156" rx="14" class="card"/>
+<rect x="240.5" y="22" width="200.5" height="156" class="card"/>
 <text x="260.5" y="66" class="card-icon">📅</text>
 <text x="296.5" y="66" class="card-label">best month</text>
 <line x1="260.5" y1="78" x2="421" y2="78" class="divider-thin"/>
 <text x="260.5" y="132" class="card-value">93</text>
 <text x="260.5" y="156" class="card-unit">in May 2026</text>
-<rect x="459" y="22" width="200.5" height="156" rx="14" class="card-featured"/>
-<rect x="475" y="22" width="48" height="4" rx="2" class="accent-bar"/>
+<rect x="459" y="22" width="200.5" height="156" class="card-featured"/>
+<rect x="475" y="22" width="48" height="3" class="accent-bar"/>
 <text x="479" y="66" class="card-icon-pulse">🔥</text>
 <text x="515" y="66" class="card-label">streak</text>
 <line x1="479" y1="78" x2="639.5" y2="78" class="divider-thin"/>
 <text x="479" y="132" class="card-value-coral">5</text>
 <text x="479" y="156" class="card-unit">days max · 🔥 2 active rn</text>
-<rect x="677.5" y="22" width="200.5" height="156" rx="14" class="card"/>
+<rect x="677.5" y="22" width="200.5" height="156" class="card"/>
 <text x="697.5" y="66" class="card-icon">🚀</text>
 <text x="733.5" y="66" class="card-label">first activity</text>
 <line x1="697.5" y1="78" x2="858" y2="78" class="divider-thin"/>

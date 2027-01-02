@@ -28,9 +28,8 @@ const allTime = {
 const ASSETS = join(ROOT, 'assets');
 mkdirSync(ASSETS, { recursive: true });
 
-// ─── Typography stacks (Anthropic-style: Tiempos serif + Styrene sans) ───
+// ─── Typography ───
 const FONT_SANS = "'Styrene B', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const FONT_SERIF = "'Tiempos Headline', 'Source Serif Pro', Georgia, 'Times New Roman', serif";
 
 function escapeXml(s) {
   return String(s).replace(/[<>&"']/g, (ch) =>
@@ -59,6 +58,35 @@ const monthRows = (y) => y.months
   .map((m) => ({ ...m, year: y.meta.year }))
   .reverse();
 
+// Hologram look: translucent glass with light edges over a faint grid and scan lines.
+const HOLO = ['#12806a', '#14a583', '#13cb9b', '#16f0b4'];      // levels 1-4
+const HOLO_FILL = [0.42, 0.62, 0.85, 1];
+const HOLO_TINT = ['#39c0e0', '#2f9fd0', '#4f7fe0', '#8a78e8'];  // empty boxes, by quarter
+
+// Background shared by every panel. The beam sweeps down slowly unless reduced motion is on.
+const holoFrame = (WIDTH, HEIGHT) => `<defs>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#08222c"/><stop offset=".5" stop-color="#05141a"/><stop offset="1" stop-color="#061c25"/></linearGradient>
+<linearGradient id="beam" x2="0" y2="1"><stop stop-color="#a9f0ff" stop-opacity="0"/><stop offset=".85" stop-color="#a9f0ff" stop-opacity=".10"/><stop offset="1" stop-color="#a9f0ff" stop-opacity=".28"/></linearGradient>
+<pattern id="grid" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0V29" fill="none" stroke="#a9f0ff" stroke-opacity=".075"/></pattern>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.4" fill="#02090c" fill-opacity=".30"/></pattern>
+<filter id="glow" x="-40%" y="-90%" width="180%" height="280%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<style>
+.beam{animation:sweep 9s linear infinite}
+@keyframes sweep{from{transform:translateY(-120px)}to{transform:translateY(${HEIGHT}px)}}
+@media (prefers-reduced-motion:reduce){.beam{display:none}}
+</style>
+<rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/><rect width="${WIDTH}" height="${HEIGHT}" fill="url(#grid)"/>
+<rect class="beam" y="0" width="${WIDTH}" height="120" fill="url(#beam)"/>
+<rect width="${WIDTH}" height="2" fill="#a9f0ff" filter="url(#soft)"/>`;
+
+// Glass bar for horizontal charts.
+const holoBar = (x, y, w, h, lv, title = '') =>
+  (lv > 1 ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${HOLO[lv - 1]}" opacity="${[0.35, 0.6, 0.9][lv - 2]}" filter="url(#glow)"/>` : '') +
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${HOLO[lv - 1]}" fill-opacity="${HOLO_FILL[lv - 1]}" stroke="${HOLO[3]}" stroke-opacity=".8">${title}</rect>` +
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#scan)"/>`;
+
 // ─────────────────────────── -1. TAGLINE HERO ───────────────────────────
 function generateTagline() {
   const WIDTH = 900, HEIGHT = 280;
@@ -66,11 +94,10 @@ function generateTagline() {
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
+  p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<style>
-.line{fill:#181818;font-size:48px;font-weight:400;font-family:${FONT_SERIF};letter-spacing:-0.6px}
-.sep{fill:#CC785C;font-size:24px}
-@media (prefers-color-scheme: dark){
-.line{fill:#F0EEE6}.sep{fill:#E5947A}}
+.line{fill:#e9fcff;font-size:46px;font-weight:700;letter-spacing:-0.6px}
+.sep{fill:${HOLO[3]};font-size:24px}
 </style>`);
 
   // Three lines stacked vertically with coral separator dots between
@@ -99,28 +126,23 @@ function generateStatsHero() {
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
+  p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<style>
-.label{fill:#5A574E;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase}
-.num{fill:#181818;font-size:68px;font-weight:400;letter-spacing:-2.5px;font-family:${FONT_SERIF}}
-.num-coral{fill:#CC785C;font-size:68px;font-weight:400;letter-spacing:-2.5px;font-family:${FONT_SERIF}}
-.num-text{fill:#181818;font-size:48px;font-weight:400;letter-spacing:-0.5px;font-family:${FONT_SERIF}}
-.unit{fill:#5A574E;font-size:13px}
-.divider{stroke:#E0DCC9;stroke-width:1}
-.progress-label{fill:#181818;font-size:13px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase}
-.progress-meta{fill:#5A574E;font-size:13px}
-.progress-pct{fill:#CC785C;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
-.bar-bg{fill:#E0DCC9}
-.bar-fill{fill:#CC785C}
-.tick{stroke:#C9C2AB;stroke-width:1.2}
+.label{fill:#8fb4be;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase}
+.num{fill:#e9fcff;font-size:64px;font-weight:700;letter-spacing:-2.5px}
+.num-coral{fill:${HOLO[3]};font-size:64px;font-weight:700;letter-spacing:-2.5px;filter:url(#soft)}
+.num-text{fill:#e9fcff;font-size:48px;font-weight:700;letter-spacing:-0.5px}
+.unit{fill:#a9cdd6;font-size:13px}
+.divider{stroke:#a9f0ff;stroke-opacity:.3}
+.progress-label{fill:#e9fcff;font-size:13px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase}
+.progress-meta{fill:#a9cdd6;font-size:13px}
+.progress-pct{fill:${HOLO[3]};font-size:14px;font-weight:700}
+.bar-bg{fill:#2f9fd0;fill-opacity:.13;stroke:#2f9fd0;stroke-opacity:.45}
+.bar-fill{fill:${HOLO[3]};filter:url(#soft)}
+.tick{stroke:#a9f0ff;stroke-opacity:.5}
 .pulse{animation:pulse 2.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
 @media (prefers-reduced-motion: reduce){.pulse{animation:none}}
-@media (prefers-color-scheme: dark){
-.label{fill:#A19E92}.num{fill:#F0EEE6}.num-coral{fill:#E5947A}.num-text{fill:#F0EEE6}
-.unit{fill:#A19E92}.divider{stroke:#3D3A33}
-.progress-label{fill:#F0EEE6}.progress-meta{fill:#A19E92}.progress-pct{fill:#E5947A}
-.bar-bg{fill:#3D3A33}.bar-fill{fill:#E5947A}.tick{stroke:#4D4A40}
-}
 </style>`);
 
   const cols = [
@@ -151,8 +173,8 @@ function generateStatsHero() {
   if (pace > 0) {
     p.push(`<text x="${barX + barW / 2}" y="${barY - 8}" class="progress-meta" text-anchor="middle">on pace for ~${pace.toLocaleString()} by EOY</text>`);
   }
-  p.push(`<rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="5" class="bar-bg"/>`);
-  p.push(`<rect x="${barX}" y="${barY}" width="${(progress/100) * barW}" height="${barH}" rx="5" class="bar-fill"/>`);
+  p.push(`<rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" class="bar-bg"/>`);
+  p.push(`<rect x="${barX}" y="${barY}" width="${(progress/100) * barW}" height="${barH}" class="bar-fill"/>`);
   for (let q = 1; q <= 3; q++) {
     const tx = barX + (q / 4) * barW;
     p.push(`<line x1="${tx}" y1="${barY + barH + 3}" x2="${tx}" y2="${barY + barH + 8}" class="tick"/>`);
@@ -163,11 +185,6 @@ function generateStatsHero() {
 }
 
 // ─────────────────────────── 1. WEEK BOXES ───────────────────────────
-// Hologram look: translucent glass boxes with light edges over a faint grid and scan lines.
-const HOLO = ['#12806a', '#14a583', '#13cb9b', '#16f0b4'];      // levels 1-4
-const HOLO_FILL = [0.42, 0.62, 0.85, 1];
-const HOLO_TINT = ['#39c0e0', '#2f9fd0', '#4f7fe0', '#8a78e8'];  // empty boxes, by quarter
-
 // One row per month (newest first), one box per week: days 1-7, 8-14, 15-21, 22-28, 29+.
 // A folded year has its name and total in the README, so its chart is rows only.
 function generateWeeks(list, folded = false) {
@@ -183,15 +200,8 @@ function generateWeeks(list, folded = false) {
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
-  p.push(`<defs>
-<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#08222c"/><stop offset=".5" stop-color="#05141a"/><stop offset="1" stop-color="#061c25"/></linearGradient>
-<linearGradient id="beam" x2="0" y2="1"><stop stop-color="#a9f0ff" stop-opacity="0"/><stop offset=".85" stop-color="#a9f0ff" stop-opacity=".10"/><stop offset="1" stop-color="#a9f0ff" stop-opacity=".28"/></linearGradient>
-<pattern id="grid" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0V29" fill="none" stroke="#a9f0ff" stroke-opacity=".075"/></pattern>
-<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.4" fill="#02090c" fill-opacity=".30"/></pattern>
-<filter id="glow" x="-40%" y="-90%" width="180%" height="280%"><feGaussianBlur stdDeviation="5"/></filter>
-<filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<style>
+  p.push(holoFrame(WIDTH, HEIGHT));
+  p.push(`<style>
 .title{fill:#e9fcff;font-size:26px;font-weight:700;letter-spacing:-0.4px}
 .subtitle{fill:${HOLO[3]};font-size:14px;font-weight:600}
 .muted{fill:#8fb4be;font-size:12px}
@@ -202,13 +212,7 @@ function generateWeeks(list, folded = false) {
 .n{font-size:13px;font-weight:700}.n1,.n2{fill:#ffffff}.n3,.n4{fill:#03130d}
 .wire{stroke:#a9f0ff;stroke-opacity:.45;fill:none}.dot{fill:#a9f0ff}
 .edge{fill:none;stroke:#a9f0ff}
-.beam{animation:sweep 9s linear infinite}
-@keyframes sweep{from{transform:translateY(-120px)}to{transform:translateY(${HEIGHT}px)}}
-@media (prefers-reduced-motion:reduce){.beam{display:none}}
-</style>
-<rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/><rect width="${WIDTH}" height="${HEIGHT}" fill="url(#grid)"/>
-<rect class="beam" width="${WIDTH}" height="120" fill="url(#beam)"/>
-<rect width="${WIDTH}" height="2" fill="#a9f0ff" filter="url(#soft)"/>`);
+</style>`);
   if (!folded) {
     p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">week by week · newest first</text>`);
     p.push(`<text x="${PAD}" y="${PAD + 46}" class="subtitle">${grandTotal.toLocaleString()} W's since ${FIRST_YEAR}</text>`);
@@ -311,26 +315,19 @@ function generateActivity() {
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
+  p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<style>
-.title{fill:#181818;font-size:26px;font-weight:400;font-family:${FONT_SERIF};letter-spacing:-0.4px}
-.subtitle{fill:#5A574E;font-size:14px}
-.day-label{fill:#5A574E;font-size:15px;font-weight:600}
-.day-label-peak{fill:#CC785C;font-size:15px;font-weight:700}
-.count{fill:#5A574E;font-size:14px}
-.pct{fill:#181818;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
-.pct-peak{fill:#CC785C;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
-.foot{fill:#5A574E;font-size:13px}
-.foot-accent{fill:#CC785C;font-size:14px;font-weight:700;font-family:${FONT_SERIF}}
-.bar-bg{fill:#EEE9DC}
-.avg-line{stroke:#A19E92;stroke-width:1.2;stroke-dasharray:3 3}
-.peak-ring{fill:none;stroke:#CC785C;stroke-width:1.6}
-.b0{fill:#EEE9DC}.b1{fill:#F0D5B4}.b2{fill:#E5B388}.b3{fill:#CC785C}.b4{fill:#A85A3F}
-@media (prefers-color-scheme: dark){
-.title{fill:#F0EEE6}.subtitle{fill:#A19E92}.day-label{fill:#A19E92}.day-label-peak{fill:#E5947A}
-.count{fill:#A19E92}.pct{fill:#F0EEE6}.pct-peak{fill:#E5947A}
-.foot{fill:#A19E92}.foot-accent{fill:#E5947A}.bar-bg{fill:#33312B}
-.avg-line{stroke:#5A574E}.peak-ring{stroke:#E5947A}
-.b0{fill:#33312B}.b1{fill:#3D2E22}.b2{fill:#7A4A33}.b3{fill:#CC785C}.b4{fill:#E5947A}}
+.title{fill:#e9fcff;font-size:26px;font-weight:700;letter-spacing:-0.4px}
+.subtitle{fill:#a9cdd6;font-size:14px}
+.day-label{fill:#a9cdd6;font-size:15px;font-weight:600}
+.day-label-peak{fill:${HOLO[3]};font-size:15px;font-weight:700}
+.count{fill:#a9cdd6;font-size:14px}
+.pct{fill:#a9f0ff;font-size:14px;font-weight:700}
+.pct-peak{fill:${HOLO[3]};font-size:14px;font-weight:700}
+.foot{fill:#a9cdd6;font-size:13px}
+.foot-accent{fill:${HOLO[3]};font-size:14px;font-weight:700}
+.bar-bg{fill:#2f9fd0;fill-opacity:.13;stroke:#2f9fd0;stroke-opacity:.38}
+.avg-line{stroke:#a9f0ff;stroke-opacity:.6;stroke-dasharray:3 3}
 </style>`);
 
   p.push(`<text x="${PAD}" y="${PAD + 22}" class="title">when i actually lock in · EST</text>`);
@@ -345,7 +342,6 @@ function generateActivity() {
   }
 
   let y = PAD + HEAD_H;
-  let peakY = 0, peakBw = 0;
   for (let i = 0; i < 7; i++) {
     const cnt = buckets[i];
     const pct = total > 0 ? (cnt / total) * 100 : 0;
@@ -356,23 +352,15 @@ function generateActivity() {
     const pctClass = isPeak ? 'pct-peak' : 'pct';
 
     p.push(`<text x="${PAD + LABEL_W - 10}" y="${cy}" class="${lblClass}" text-anchor="end">${dayNames[i]}</text>`);
-    p.push(`<rect x="${BAR_LEFT}" y="${y + 6}" width="${BAR_AREA}" height="${BAR_H}" rx="4" class="bar-bg"/>`);
+    p.push(`<rect x="${BAR_LEFT}" y="${y + 6}" width="${BAR_AREA}" height="${BAR_H}" class="bar-bg"/>`);
     if (bw > 0.5) {
       const lv = getLevel(cnt);
-      p.push(`<rect x="${BAR_LEFT}" y="${y + 6}" width="${bw}" height="${BAR_H}" rx="4" class="b${lv}"><title>${dayFull[i]}: ${cnt} contribution${cnt === 1 ? '' : 's'} (${pct.toFixed(1)}%)</title></rect>`);
-    }
-    if (isPeak && bw > 0.5) {
-      peakY = y + 6;
-      peakBw = bw;
+      p.push(holoBar(BAR_LEFT, y + 6, bw, BAR_H, lv, `<title>${dayFull[i]}: ${cnt} contribution${cnt === 1 ? '' : 's'} (${pct.toFixed(1)}%)</title>`));
     }
     p.push(`<text x="${WIDTH - PAD - 58}" y="${cy}" class="count" text-anchor="end">${cnt}</text>`);
     p.push(`<text x="${WIDTH - PAD}" y="${cy}" class="${pctClass}" text-anchor="end">${pct.toFixed(1)}%</text>`);
 
     y += ROW_H;
-  }
-
-  if (peakBw > 0.5) {
-    p.push(`<rect x="${BAR_LEFT - 2}" y="${peakY - 2}" width="${peakBw + 4}" height="${BAR_H + 4}" rx="5" class="peak-ring"/>`);
   }
 
   const footY = y + 24;
@@ -440,25 +428,20 @@ function generateBests() {
 
   const p = [];
   p.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" font-family="${FONT_SANS}">`);
+  p.push(holoFrame(WIDTH, HEIGHT));
   p.push(`<style>
-.card{fill:#FAF9F5;stroke:#E0DCC9;stroke-width:1}
-.card-featured{fill:#FAF9F5;stroke:#CC785C;stroke-width:1.8}
-.accent-bar{fill:#CC785C}
+.card{fill:#2f9fd0;fill-opacity:.13;stroke:#a9f0ff;stroke-opacity:.45}
+.card-featured{fill:${HOLO[1]};fill-opacity:.22;stroke:${HOLO[3]}}
+.accent-bar{fill:${HOLO[3]};filter:url(#soft)}
 .card-icon{font-size:24px}
 .card-icon-pulse{font-size:24px;animation:flicker 1.8s ease-in-out infinite}
 @keyframes flicker{0%,100%{opacity:1}50%{opacity:.55}}
 @media (prefers-reduced-motion: reduce){.card-icon-pulse{animation:none}}
-.card-label{fill:#5A574E;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
-.card-value{fill:#181818;font-size:44px;font-weight:400;letter-spacing:-1.2px;font-family:${FONT_SERIF}}
-.card-value-coral{fill:#CC785C;font-size:44px;font-weight:400;letter-spacing:-1.2px;font-family:${FONT_SERIF}}
-.card-unit{fill:#5A574E;font-size:12px}
-.divider-thin{stroke:#E0DCC9;stroke-width:1}
-@media (prefers-color-scheme: dark){
-.card{fill:#26241F;stroke:#3D3A33}
-.card-featured{fill:#2A2722;stroke:#E5947A}
-.accent-bar{fill:#E5947A}
-.card-label{fill:#A19E92}.card-value{fill:#F0EEE6}.card-value-coral{fill:#E5947A}.card-unit{fill:#A19E92}
-.divider-thin{stroke:#3D3A33}}
+.card-label{fill:#a9cdd6;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
+.card-value{fill:#e9fcff;font-size:42px;font-weight:700;letter-spacing:-1.2px}
+.card-value-coral{fill:${HOLO[3]};font-size:42px;font-weight:700;letter-spacing:-1.2px;filter:url(#soft)}
+.card-unit{fill:#a9cdd6;font-size:12px}
+.divider-thin{stroke:#a9f0ff;stroke-opacity:.3}
 </style>`);
 
   for (let i = 0; i < COLS; i++) {
@@ -468,9 +451,9 @@ function generateBests() {
     const cardClass = c.featured ? 'card-featured' : 'card';
     const iconClass = c.pulse ? 'card-icon-pulse' : 'card-icon';
 
-    p.push(`<rect x="${x}" y="${PAD}" width="${CARD_W}" height="${CARD_H}" rx="14" class="${cardClass}"/>`);
+    p.push(`<rect x="${x}" y="${PAD}" width="${CARD_W}" height="${CARD_H}" class="${cardClass}"/>`);
     if (c.featured) {
-      p.push(`<rect x="${x + 16}" y="${PAD}" width="48" height="4" rx="2" class="accent-bar"/>`);
+      p.push(`<rect x="${x + 16}" y="${PAD}" width="48" height="3" class="accent-bar"/>`);
     }
     p.push(`<text x="${x + 20}" y="${PAD + 44}" class="${iconClass}">${c.icon}</text>`);
     p.push(`<text x="${x + 56}" y="${PAD + 44}" class="card-label">${escapeXml(c.label)}</text>`);

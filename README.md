@@ -16,14 +16,14 @@
 
 <p align="center">
   <a href="https://github.com/sung-jungmin">
-    <img src="https://img.shields.io/badge/github-sung--jungmin-181818?style=flat-square&logo=github&logoColor=F0EEE6&labelColor=181818" />
+    <img src="https://img.shields.io/badge/github-sung--jungmin-061a22?style=flat-square&logo=github&logoColor=F0EEE6&labelColor=061a22" />
   </a>
   <!-- fill in & uncomment when ready:
-  <a href="mailto:YOUR_EMAIL"><img src="https://img.shields.io/badge/email-reach_out-CC785C?style=flat-square&logo=gmail&logoColor=F0EEE6&labelColor=181818" /></a>
-  <a href="YOUR_LINKEDIN_URL"><img src="https://img.shields.io/badge/linkedin-connect-CC785C?style=flat-square&logo=linkedin&logoColor=F0EEE6&labelColor=181818" /></a>
-  <a href="YOUR_BLOG_URL"><img src="https://img.shields.io/badge/blog-read-CC785C?style=flat-square&logo=substack&logoColor=F0EEE6&labelColor=181818" /></a>
+  <a href="mailto:YOUR_EMAIL"><img src="https://img.shields.io/badge/email-reach_out-12806a?style=flat-square&logo=gmail&logoColor=F0EEE6&labelColor=061a22" /></a>
+  <a href="YOUR_LINKEDIN_URL"><img src="https://img.shields.io/badge/linkedin-connect-12806a?style=flat-square&logo=linkedin&logoColor=F0EEE6&labelColor=061a22" /></a>
+  <a href="YOUR_BLOG_URL"><img src="https://img.shields.io/badge/blog-read-12806a?style=flat-square&logo=substack&logoColor=F0EEE6&labelColor=061a22" /></a>
   -->
-  <img src="https://komarev.com/ghpvc/?username=sung-jungmin&label=Profile%20views&color=CC785C&style=flat-square&labelColor=181818" alt="profile views" />
+  <img src="https://komarev.com/ghpvc/?username=sung-jungmin&label=Profile%20views&color=12806a&style=flat-square&labelColor=061a22" alt="profile views" />
 </p>
 
 <br />
